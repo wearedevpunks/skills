@@ -49,7 +49,7 @@ export const USAGE = `model-runner.mjs: check Models with everystate; exit 0 whe
                                      fixed, still broken or broken by the change
   drift [--json]                     check each Recorded Run .model-runs/<flow>/*.jsonl against the
                                      Model <flow>.proof.ts or <flow>.tla with everystate conform;
-                                     exit 1 only in blocking mode on a mismatch or a tool error
+                                     exit 1 on a mismatch or a tool error
 `;
 
 /** @param {readonly string[]} argv @returns {Command} */
@@ -585,7 +585,6 @@ export const renderCompare = (report) =>
 // ---------------------------------------------------------------------------
 // Drift Check: Recorded Runs of the code against their Model.
 
-/** @typedef {"advisory" | "blocking"} DriftMode */
 /**
  * A Recorded Run conforms only after everystate conform exited 0 with status "conforms" (INV-001).
  * @typedef {{ readonly status: "conforms" }
@@ -595,18 +594,12 @@ export const renderCompare = (report) =>
  */
 /** @typedef {{ readonly path: string, readonly verdict: DriftVerdict }} RecordedRun */
 /** A flow with no runs reports "no Recorded Runs": neither a pass nor a failure. @typedef {{ readonly flow: string, readonly model: string | null, readonly runs: readonly RecordedRun[] }} FlowDrift */
-/** @typedef {{ readonly command: "drift", readonly mode: DriftMode, readonly ok: boolean, readonly flows: readonly FlowDrift[] }} DriftReport */
+/** @typedef {{ readonly command: "drift", readonly ok: boolean, readonly flows: readonly FlowDrift[] }} DriftReport */
 /**
  * A flow with its Recorded Runs and its one Model, or the problem that leaves it without one.
  * @typedef {{ readonly flow: string, readonly runs: readonly string[] } & ({ readonly model: string, readonly problem: null } | { readonly model: null, readonly problem: string })} DriftTarget
  */
 /** @typedef {{ readonly path: string, readonly recorded: string, readonly outcome: RunOutcome } | { readonly path: string, readonly error: string }} DriftRunInput */
-
-/** MIG-1: drift stays advisory until the Steering Message pilot passes; T10 makes blocking the only mode. */
-export const DRIFT_MODE = "advisory";
-
-/** MODEL_RUNNER_DRIFT_MODE=blocking is a test seam. @param {Readonly<Record<string, string | undefined>>} env @returns {DriftMode} */
-export const driftMode = (env) => (env.MODEL_RUNNER_DRIFT_MODE === "blocking" ? "blocking" : DRIFT_MODE);
 
 /** Unlogged steps allowed before each observation, from the scope block line `Drift: hidden=<N>`. @param {string} source */
 export const hiddenSteps = (source) => Number(/^[\s*/\\(]*Drift: hidden=(\d+)\b/mu.exec(source)?.[1] ?? 0);
@@ -699,10 +692,10 @@ export const judgeRecordedRun = ({ recorded, outcome }) => {
 };
 
 /**
- * @param {{ readonly mode: DriftMode, readonly flows: readonly { readonly flow: string, readonly model: string | null, readonly runs: readonly DriftRunInput[] }[] }} input
+ * @param {{ readonly flows: readonly { readonly flow: string, readonly model: string | null, readonly runs: readonly DriftRunInput[] }[] }} input
  * @returns {DriftReport}
  */
-export const driftReport = ({ mode, flows }) => {
+export const driftReport = ({ flows }) => {
   const judged = flows.map(({ flow, model, runs }) => ({
     flow,
     model,
@@ -712,11 +705,8 @@ export const driftReport = ({ mode, flows }) => {
     })),
   }));
   const ok = judged.every(({ runs }) => runs.every(({ verdict }) => verdict.status === "conforms"));
-  return { command: "drift", mode, ok, flows: judged };
+  return { command: "drift", ok, flows: judged };
 };
-
-/** Advisory drift never fails; blocking drift fails on a mismatch or a tool error. @param {DriftReport} report */
-export const driftExitCode = (report) => (report.mode === "blocking" && !report.ok ? 1 : 0);
 
 /** @param {RecordedRun} run */
 const renderRecordedRun = ({ path, verdict }) => {
@@ -735,9 +725,8 @@ const renderRecordedRun = ({ path, verdict }) => {
 export const renderDrift = (report) => {
   const runs = report.flows.flatMap((flow) => flow.runs);
   const failed = runs.filter(({ verdict }) => verdict.status !== "conforms").length;
-  const effect = report.ok ? "" : report.mode === "advisory" ? "; advisory, so the build does not fail" : "; blocking, so the build fails";
   return [
-    `model-runner drift (${report.mode}): ${runs.length} Recorded Runs, ${failed} failed${effect}`,
+    `model-runner drift: ${runs.length} Recorded Runs, ${failed} failed`,
     ...report.flows.map((flow) => {
       const model = flow.model ?? "no Model";
       if (flow.runs.length === 0) return `no Recorded Runs: ${flow.flow} (${model})`;
@@ -757,5 +746,5 @@ export const driftSummary = (report) => {
       "", "```json", verdict.observation, "```", "", verdict.diagram,
     ].join("\n")];
   }));
-  return sections.length === 0 ? null : [`## Drift Check (${report.mode})`, ...sections, ""].join("\n\n");
+  return sections.length === 0 ? null : ["## Drift Check", ...sections, ""].join("\n\n");
 };

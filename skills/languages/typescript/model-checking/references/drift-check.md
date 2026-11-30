@@ -94,7 +94,7 @@ For each `.model-runs/<flow>/*.jsonl`, it finds the Model `<flow>.proof.ts` or `
 
 A Model with no Recorded Runs reports **no Recorded Runs**: neither a pass nor a failure.
 
-**Advisory mode**, the current default: the runner report and the CI job summary (the file in `GITHUB_STEP_SUMMARY`) show each mismatch with its line and Trace Diagram; nothing is posted on the pull request; `drift` exits 0. **Blocking mode**, the default after the pilot: a mismatch or an error makes `drift` exit 1.
+A mismatch or an error makes `drift` exit 1 and fails the build. The runner report and the CI job summary (the file in `GITHUB_STEP_SUMMARY`) show each mismatch with its line and Trace Diagram; nothing is posted on the pull request.
 
 ## CI
 

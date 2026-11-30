@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 
 import {
-  USAGE, checkReport, compareReport, describeFailure, driftExitCode, driftMode, driftReport, driftSummary, driftTargets,
+  USAGE, checkReport, compareReport, describeFailure, driftReport, driftSummary, driftTargets,
   failedModel, hiddenSteps, modelResult, moduleName, parseCommand, planModel, probeSource, renderCheck, renderCompare,
   renderDrift, splitEmitted, timeLimitSeconds, wantsTextTrace,
 } from "./model-runner-core.mjs";
@@ -248,11 +248,11 @@ const drift = async (cwd, seconds, json) => {
   const targets = driftTargets({ models: discover(cwd).map((file) => path.relative(cwd, file)), runs: recordedRuns(cwd) });
   const flows = [];
   for (const target of targets) flows.push({ flow: target.flow, model: target.model, runs: await conformRuns(target, cwd, seconds) });
-  const report = driftReport({ mode: driftMode(process.env), flows });
+  const report = driftReport({ flows });
   const summary = driftSummary(report);
   if (summary !== null && process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
   process.stdout.write(`${json ? JSON.stringify(report) : renderDrift(report)}\n`);
-  return driftExitCode(report);
+  return report.ok ? 0 : 1;
 };
 
 const main = async () => {
