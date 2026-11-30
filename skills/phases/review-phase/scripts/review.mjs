@@ -313,6 +313,7 @@ const retain = ({ "run-dir": runDir, "subagent-tokens": tokens }) => {
       findings: file.findings,
       route: deriveReviewRouting(file.findings),
       coverage: packet.coverage,
+      ...(file.state_assurance && { state_assurance: file.state_assurance }),
     };
     const reportCheck = validatePassReport(report);
     if (!reportCheck.ok) throw new Blocker(`packet.json cannot form a valid Pass Report (${reportCheck.errors.join("; ")}); run prepare`);
@@ -355,6 +356,7 @@ const retain = ({ "run-dir": runDir, "subagent-tokens": tokens }) => {
     route: existing.route,
     findings: existing.findings.map(({ id, priority, kind, location, return_route }) => ({ id, priority, kind, location, return_route })),
     coverage: existing.coverage,
+    state_assurance: existing.state_assurance,
     blocker: null,
   };
 };

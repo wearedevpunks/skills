@@ -70,9 +70,9 @@ conclusion. Include accepted dependency/lifecycle constraints where they apply.]
 [One row per flow that matches the `model-checking` trigger, checked by the Model
 step. Remove this section when no flow matches the `model-checking` trigger.]
 
-| Flow | Model path | Invariants | State count | Sensitivity Proof |
+| Flow | Model path | Claims | State count | Sensitivity Proof |
 | --- | --- | --- | --- | --- |
-| [FLOW code] | [`<spec-folder>/models/<flow>.proof.ts`] | [Invariant and `@leadsTo` names; accepted guarantee each checks] | [Distinct states from `tsprover`] | [Guard removed → violated invariant] |
+| [FLOW code] | [`<spec-folder>/models/<flow>.proof.ts`; the as-is Model path when the flow changes code; `<flow>.leads.md`] | [Invariant and Liveness Check names; accepted guarantee each checks; with an as-is Model, each Claim's `compare` label] | [Distinct states from the Model Runner `check`] | [Per Claim: Mutant (guard or `@fair` removed) → failed Claim] |
 
 ## Modules and Interfaces
 

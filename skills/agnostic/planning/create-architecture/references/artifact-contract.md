@@ -156,8 +156,9 @@ routes. Route decisions and contradictions to `requirements-phase` /
 `requirements-grill`, each decision gap with the Altitude (L1 Outcome, L2 Shape,
 or L3 Modules) of the question it implies; request targeted evidence through
 that phase when needed.
-A Model violation from the Model step is a decision gap: list the failed
-invariant or property, the Model path and the full `tsprover` trace, at L2 Shape.
+A failed Claim of a to-be Model from the Model step is a decision gap: list the
+Claim name, the Model path and the Trace Diagram from the Model Runner report,
+at L2 Shape.
 Do not interview, fill gaps with defaults, or publish a partial replacement.
 
 A retention failure also returns `architecture-not-ready`, naming the failed
@@ -167,8 +168,9 @@ changes and any previously verified artifact identity.
 
 ## Retention and handoff
 
-1. Persist the complete architecture and required planning-surface bookkeeping in
-   a dedicated commit limited to those paths. Inspect the staged diff; preserve
+1. Persist the complete architecture, its `models/` Models and Lead Ledgers, and
+   required planning-surface bookkeeping in a dedicated commit limited to those
+   paths. Inspect the staged diff; preserve
    unrelated edits and staging. Include all final visual content before commit.
 2. Push or retain that commit through the repository-approved remote mechanism.
    Verify the retained remote ref contains the commit. Construct an immutable

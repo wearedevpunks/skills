@@ -22,7 +22,12 @@ delivery already proved the behavior before merge.
 2. **Method.** Choose the method that fits the change:
    - user interface: an end-to-end check through `$agent-browser`;
    - API or product behavior: `$verify-behavior`;
-   - state, retry or concurrency flows: `$model-checking`.
+   - state, retry or concurrency flows: the Check, Gate and Drift stages of
+     `$model-checking` on the landed Models; the result is the `check`
+     verdict, the CI `check:models` result and the `drift` report. Resolve the
+     installed `$model-checking` first; when it is absent, write "State
+     Assurance skipped: model-checking not installed" and use
+     `$verify-behavior`.
 3. **Run.** Hand the check to a Worker with the target, the identity, the
    changed behavior and the expected outcome.
 4. **Verdict.** Pass marks the Track `verified`. Fail sends the defect, with

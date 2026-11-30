@@ -50,6 +50,13 @@ description: >-
    - Seed the evidence matrix with the reproduction status and cited evidence.
    - A blocked reproduction is evidence of the blocker, not false confirmation
      that the failure occurred or disappeared.
+   - For a State Bug symptom, resolve the installed `$model-checking`; when it
+     is absent, write "State Assurance skipped: model-checking not installed".
+     Otherwise run its Model, Check, Prove and Show stages on the symptom's
+     flow through the code-first intake. Write the as-is Model and its Lead
+     Ledger, `<flow>.leads.md`, beside the code. A Model Counterexample of a
+     failed Claim is the reproduction: seed the evidence matrix with the Claim
+     name and its Trace Diagram.
 4. **Run `$debug-agent`.**
    - Build 3-5 hypotheses.
    - Instrument or inspect with runtime evidence.
@@ -83,6 +90,14 @@ description: >-
      as the Mutant. In delivery-internal mode, the rule also gets a
      [Spec Invariant](../create-spec/assets/SPEC-TEMPLATE.md) row in `SPEC.md`;
      a standalone fix stops at the property.
+   - For a State Bug reproduced by a Model Counterexample in step 3: apply the
+     fix to a copy of the Model with the same Claims and bounds, and run the
+     Model Runner `compare` bug ↔ fix. Turn the Counterexample into a Pinned
+     Replay under [Model Trace → Pinned Replay](../tdd/properties.md#model-trace--pinned-replay).
+     Commit the fix Model and `<flow>.leads.md` with the fix. Done when
+     `compare` labels the failed Claim fixed and no Claim broken by the change,
+     the Pinned Replay fails before the fix and passes after it, and every
+     Lead has a Closure.
    - Hand off review by entry mode:
      - Delivery-internal: return the repair to `delivery-phase` for Focused
        Repair Validation; this phase opens no review pass.

@@ -43,7 +43,8 @@ Delivery enters at step 1 and continues at the step its `next` names (`prepare`
    `run_id`, `commit`, `route`, `findings` and `coverage`.
 5. **Return.** Return `pass_report`, `review_run_id` (the `run_id`),
    `route.primary`, `route.secondary_debt` and the `findings` list (`id`,
-   `priority`, `kind`, `location`, `return_route`) and `coverage`, with the
+   `priority`, `kind`, `location`, `return_route`), `coverage` and, when
+   present, `state_assurance` (the Lead Ledger or its one sentence), with the
    transition [references/routing.md](references/routing.md) names for that
    route. A `coverage.scope` of `partial` is a partial review: present it as
    one, and list each `coverage.left_out` path with its reason. Write what

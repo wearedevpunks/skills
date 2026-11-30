@@ -17,7 +17,8 @@ Load [REFERENCE.md](REFERENCE.md) before running ClawPatch.
 ## Contract
 
 - Owns ClawPatch setup checks, bounded discovery scope, report/state paths,
-  finding IDs, branch relevance, and triage notes.
+  finding IDs, branch relevance, triage notes, and the state inventory's
+  in-report Lead Ledger.
 - Default scope is PR changes, highlighted diffs, supplied code portions, or
   certain paths/domains. Full-codebase scan only when no PR is open and no
   certain scope exists, or when the user explicitly asks.
@@ -35,12 +36,19 @@ Load [REFERENCE.md](REFERENCE.md) before running ClawPatch.
    flags only when the user selected a ClawPatch override.
 3. Inspect readiness with `doctor`, `status`, and existing `.clawpatch/` state.
 4. Run discovery and report generation within the bounded scope.
-5. Inspect important findings, rank them `0-10`, and route each to resolution,
-   debugging, debt classification, false-positive triage, or stop.
-6. Stop before mutation unless the user makes a new explicit resolution request.
+5. **State inventory.** Resolve the installed `$model-checking`; when it is
+   absent, write "State Assurance skipped: model-checking not installed" in the
+   report and go to step 6. Otherwise run
+   [references/state-inventory.md](references/state-inventory.md) over the same
+   bounded scope. Done when the report holds a scored Lead for each suspect, the
+   top-ranked Lead's Model verdict, and the Lead Ledger table.
+6. Inspect important findings and Leads, rank them `0-10` in one report, and
+   route each to resolution, debugging, debt classification, false-positive
+   triage, or stop.
+7. Stop before mutation unless the user makes a new explicit resolution request.
 
 ## Output
 
 Return scope, provider/model default or override, limit/jobs, report and state
-paths, commands run, finding IDs/statuses, rank rationale, static-review caveat,
-and next action.
+paths, commands run, finding IDs/statuses, Lead Ledger table or the State
+Assurance skip line, rank rationale, static-review caveat, and next action.

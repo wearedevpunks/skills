@@ -29,16 +29,27 @@ create-spec -> write-backlog`; `SPEC.md` need not exist to run this compiler.
    candidate gaps remain candidates. Return each material gap to
    `requirements-grill` with its Altitude through the contract; compilation
    cannot accept a new mechanism or guarantee.
-4. Resolve the installed `$model-checking` skill; when it is absent, remove the
-   template's **Models** section and continue. Invoke it on each accepted flow
-   that matches its trigger. Write each Model to
-   `<spec-folder>/models/<flow>.proof.ts` and check it with
-   `npx --yes tsprover@0.0.2 <path>`. On a violation, return the contract's
-   `architecture-not-ready` result with the trace as an L2 compile gap. On a
-   pass, record its **Models** row with the state count and the Model
-   Sensitivity Proof. Done when each triggered flow has a passing Model with a
-   Sensitivity Proof or a returned trace, or no flow matches the trigger and the
-   **Models** section is removed.
+4. Resolve the installed `$model-checking` skill; when it is absent, write
+   "State Assurance skipped: model-checking not installed", remove the
+   template's **Models** section and continue. Otherwise run its Model, Check,
+   Prove, Compare and Show stages on each accepted flow that matches its
+   trigger:
+   - Build the to-be Model in `<spec-folder>/models/<flow>.proof.ts`. Enter
+     each step 3 candidate gap of the flow as a Lead in its Lead Ledger,
+     `<spec-folder>/models/<flow>.leads.md`.
+   - When the flow changes existing code, have `model-checking` read the code
+     and build the as-is Model with the same Claims; this skill reads no code.
+     Run the Model Runner `compare` as-is ↔ to-be.
+   - Check each Model with the Model Runner `check`. A Claim that fails in the
+     as-is Model only is the defect the change fixes.
+
+   On a Claim that fails in the to-be Model, return the contract's
+   `architecture-not-ready` result with the Claim name and its Trace Diagram as
+   an L2 compile gap. On a pass, record its **Models** row. Done when each
+   triggered flow has a passing to-be Model with a Sensitivity Proof per Claim
+   and a Lead Ledger whose every Lead has a Closure, or a returned Trace
+   Diagram; or no flow matches the trigger and the **Models** section is
+   removed.
 5. Compile a complete candidate using
    [ARCHITECTURE-TEMPLATE.md](assets/ARCHITECTURE-TEMPLATE.md). Start with actors,
    purpose, capability boundary, and canonical terms. Connect owners,

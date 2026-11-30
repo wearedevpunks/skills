@@ -1,4 +1,4 @@
 interface:
   display_name: "Model Checking"
   short_description: "Model a flow and check every state"
-  default_prompt: "Use $model-checking to write a tsprover Model of this flow, check every reachable state, prove each invariant with a guard-removal Sensitivity Proof, and map any violation trace to a Pinned Replay."
+  default_prompt: "Use $model-checking to close every Lead of this flow in a Lead Ledger, write its Model, check every Claim with the Model Runner, prove each Claim with a Sensitivity Proof, and map any Counterexample to a Pinned Replay."

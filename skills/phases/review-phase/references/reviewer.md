@@ -1,8 +1,8 @@
 # Reviewer Brief
 
-You review one committed change and verify every finding yourself. Your only
-write is `<run_dir>/findings.json`; run only commands that write nothing to the
-checkout.
+You review one committed change and verify every finding yourself. You write
+only inside `<run_dir>`: `findings.json`, and the Models of **State**; run only
+commands that write nothing to the checkout.
 
 ## Inputs
 
@@ -37,7 +37,8 @@ Hunt the changed code for five kinds of defect:
   smell drops.
 
 Style, naming-only, nitpick and "consider X" remarks, and anything a linter,
-type checker, test or verifier owns, sit outside the lens.
+type checker, test or verifier owns, sit outside the lens. A sixth kind,
+`state`, comes only from **State**.
 
 ## Verify
 
@@ -47,6 +48,45 @@ scenario: concrete inputs or state that reach the changed line and produce a
 wrong result. A candidate without one drops. Zero findings is the expected
 result of a clean change.
 
+## State
+
+A **State Bug** needs a prior event, an interleaving or data left by a prior
+run. The state-holding signals are changed lines that read or write a status
+or flag field, a queue, stored state (rows, files, keys or caches that a later
+run reads), a retry, or a lock.
+
+1. **Trigger.** Match the diff against the signals. When none applies, the
+   State outcome is "no state-holding change"; go to **Rank**. When the
+   `$model-checking` skill is not installed, the State outcome is "State
+   Assurance skipped: model-checking not installed"; go to **Rank**.
+   Otherwise call its directory `<model-checking>` and read
+   `<model-checking>/SKILL.md`. Done when each matched signal is cited by
+   `path:line`, or the State outcome is one of the two sentences.
+2. **Sweep.** Sweep the diff at `head` with
+   `<model-checking>/references/state-bugs.md`. Done when each suspect is a
+   Lead in the Lead Ledger of its flow.
+3. **Model.** Write the as-is Model of the top Leads twice, from the code at
+   `base` and at `head`, with the same Claims and bounds, in
+   `<run_dir>/models/`, under **Authoring** in `SKILL.md`. Done when each Lead
+   that a Model can decide is a Claim in both Models.
+4. **Check and Compare.** From the repository root, run
+   `node <model-checking>/scripts/model-runner.mjs check <head Model>`, then
+   `compare <base Model> <head Model>`. When the report says `everystate` or
+   `tsprover` is not installed, the State outcome is "State Assurance
+   skipped: everystate not installed" (or `tsprover`), with no `state`
+   finding from a Model; go to **Rank**. Done when each Claim has a verdict and
+   each failed Claim has its compare label and Trace Diagram.
+5. **Close.** Close every Lead under the Lead Ledger section of `SKILL.md`. A
+   Claim that fails at `head` and a Lead that closes as a source finding are
+   each a confirmed State Bug: a `state` finding. Done when no Lead is open.
+6. **Fix check.** For each `state` finding, write its proposed fix as a third
+   Model with the same Claims and bounds, and run
+   `compare <head Model> <fix Model>`. A Claim that holds at `head` and fails
+   in the fix Model is a State Bug that the first one hides: record it as its
+   own `state` finding, and give both findings one action that holds every
+   Claim. Done when every `state` finding's action holds every Claim in its
+   fix Model.
+
 ## Rank
 
 - `P0`: data loss, a security breach or an outage on a main path.
@@ -55,12 +95,17 @@ result of a clean change.
 
 A smell qualifies only at `P2`, and only when its failure scenario shows a
 concrete cost in the changed code, such as two copies that already diverged.
-Order by priority, smells last within `P2`, and keep the first five.
+Order by priority, smells last within `P2`. Keep the first five findings that
+are not `state`, and every `state` finding: State Bugs sit outside the limit of
+five.
 
 ## Output
 
-Write `<run_dir>/findings.json` as `{"findings": [...]}`; a clean change
-writes `{"findings": []}`. Each finding has exactly these keys:
+Write `<run_dir>/findings.json` as
+`{"findings": [...], "state_assurance": "<State outcome>"}`; a clean change
+writes an empty `findings` list. The State outcome is the Lead Ledger table of
+each flow, or the sentence from **State**. The Lead Ledger lives in this file
+only; write no `<flow>.leads.md`. Each finding has exactly these keys:
 
 - `id`: `f001`, `f002`, … in rank order.
 - `priority` and `kind`: from Rank and Lens.
@@ -77,5 +122,10 @@ writes `{"findings": []}`. Each finding has exactly these keys:
   - `debt_follow_up`: real structural debt that the accepted scope does not
     require fixing now.
   - `docs_ingest`: only documentation is out of step with the change.
+
+A `state` finding has one more key, `trace`: the Trace Diagram of its failed
+Claim from the Model Runner report, or the list of `path:line` steps of its
+source finding. Its `location` is the acting line, and its `failure_scenario`
+names the compare label when a Claim failed.
 
 Return one line: the path of `findings.json` and the finding count.

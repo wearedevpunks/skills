@@ -13,7 +13,7 @@ Form names the test that covers one rule. It is the single vocabulary for `test_
 - `example`: one fixed input and its expected result.
 - `property`: one rule over generated inputs.
 - `stateful-property`: one rule over generated command sequences.
-- `model`: a Model invariant checked over every reachable state.
+- `model`: a Model Claim checked over every reachable state.
 - `type`: a rule the type checker enforces.
 
 ## Property Patterns
@@ -73,4 +73,8 @@ Shrinking yields the shortest failing sequence.
 
 ## Model Trace → Pinned Replay
 
-A Model Counterexample is a trace of actions. Map each action to one command of the stateful property, run that sequence as an example test, and keep it as a Pinned Replay. A Model proves the design; only its Pinned Replays reach the code. When installed, `$model-checking` owns how to write, check and replay a Model.
+Resolve the installed `$model-checking`; when it is absent, write "State Assurance skipped: model-checking not installed" and stop this section. It owns how to write and check a Model.
+
+A Model Counterexample is a trace of actions. The Model Runner report lists each action with its name and parameters, in trace order. Map each action, with those parameters, to exactly one command of a stateful Property. Each command drives a public entrypoint and asserts its observable effects. Run the sequence as an example test and keep it as a Pinned Replay. A Model proves the design; only its Pinned Replays reach the code.
+
+Done when every trace action has exactly one command and the Pinned Replay runs as an example test.
