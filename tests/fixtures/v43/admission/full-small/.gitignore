@@ -1,5 +1,0 @@
-.agents/skills/*
-!.agents/skills/verify-behavior/
-.agents/skills/verify-behavior/*
-!.agents/skills/verify-behavior/references/
-CONTEXT.json
