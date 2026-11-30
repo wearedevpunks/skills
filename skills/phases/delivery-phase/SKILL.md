@@ -55,7 +55,7 @@ grant, such as credentials, permissions or an unreachable provider, selects
 ## Orchestrated Track
 
 When the brief names an Orchestrator thread, this run is a **Track** of an
-open `$orchestrator-phase`. AFK holds unchanged; two things change:
+open `$orchestrator-phase`. AFK holds unchanged; three things change:
 
 1. **Report up.** Send one line to the Orchestrator thread at each state
    change: every out-of-bounds Autonomous Decision, every stop report and the
@@ -65,6 +65,11 @@ open `$orchestrator-phase`. AFK holds unchanged; two things change:
    and requests no merge review from the human. The Orchestrator merges while
    its phase is open; delivery still never merges. A new head sends a new
    `ready` line.
+3. **Whole brief.** The brief's scope is the goal, even when it orders
+   several steps (a hotfix, then the full PR). When one step reaches
+   closeout, route to the next step in the same turn. The turn ends only at
+   a [Stop Condition](#stop-conditions) or when every remaining step waits on
+   the Orchestrator, a reply or access; the last line names what it waits on.
 
 ## Entry Modes
 

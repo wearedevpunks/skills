@@ -93,8 +93,8 @@ Track line at once.
 
 The skill names thread operations as **Capabilities**: spawn a thread in a
 project with a brief, fork a thread, send a line to a thread, read a thread,
-run a Worker that wakes the Orchestrator when done, watch a PR, ask the human
-for a secret. [The Host binding](references/hosts.md) maps each Capability to
+read a thread's live state, run a Worker that wakes the Orchestrator when
+done, watch a PR, ask the human for a secret. [The Host binding](references/hosts.md) maps each Capability to
 the host's real tool and failure modes. A host that cannot spawn or send
 cannot orchestrate: the Orchestrator goes solo.
 

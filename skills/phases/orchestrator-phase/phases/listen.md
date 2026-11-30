@@ -11,6 +11,7 @@ hold. Listen is the steady state of the run.
 - the current event, with its send time
 - the Charter and Ledger
 - the live PR state of any PR the event names
+- the live state of each live Track, read in this turn before a report
 
 ## Actor-Like Gate Boundary
 
@@ -42,8 +43,18 @@ Ledger write.
      exit criteria. A hold parks its Track; a release resumes it. A relayed
      "go" counts only when its quoted words are found in the human's own
      messages in the source thread; otherwise it stays open.
-3. **Silence.** When an event wakes the run, a Track silent past its expected
-   next line gets a Worker that reads its thread.
+3. **Liveness.** Before each report, and for a Track silent past its
+   expected next line, read the live state of each live Track (the host's
+   live-state read; a Worker reads them when they are many). Give each one
+   verdict:
+   - `running`: the read shows an active run.
+   - `waiting on <what>`: the turn ended and every remaining step of the
+     Track's scope waits on someone else: a merge, a reply, access, or a PR
+     watch.
+   - `stalled`: the turn ended and a step of its scope can move now. A last
+     line that names a next step ("Next: the full PR") is this case. Send
+     the Track that step from its brief at once, mark it `stalled` until its
+     run starts, and record the restart.
 4. **Report.** After a change the human must see, send one report.
 
 ## Invariants
@@ -52,11 +63,15 @@ Ledger write.
 - Listen merges, ships and verifies nothing itself; the router selects those
   gates from the new state.
 - A Human Gate opens only on approval as the skill defines it.
+- Every `running` claim in a report comes from a Liveness read in the same
+  turn.
 
 ## Completion Evidence
 
 - an Events line for the event, with its send time
 - the changed Track, Needs-you or Decisions rows
+- before a report: one Liveness verdict per live Track, and the restart of
+  each `stalled` one
 
 ## Declared Exits
 

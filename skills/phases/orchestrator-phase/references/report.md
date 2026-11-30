@@ -9,6 +9,9 @@ brackets or links.
    Write "nothing" when the list is empty.
 2. **Changed since last report.** State changes only: Tracks that moved,
    merges, releases, deploys, verifications, Autonomous Decisions taken.
-3. **Running.** Each live Track and Worker with its state, in one line each.
+3. **Running.** Each live Track and Worker in one line, with the verdict of
+   the Liveness read in [Listen](../phases/listen.md) of this turn:
+   `running` (an active run), `waiting on <what>`, or `stalled` (restarted).
+   The Ledger and earlier lines name the state to expect, never the verdict.
 
 The first report of a run also shows the Charter in short form.

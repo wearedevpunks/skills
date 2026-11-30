@@ -17,6 +17,7 @@ orchestrate: Intake records `go_solo`.
 | fork a thread | `t3_thread_transfer` with `action: "fork"` | The fork keeps the source's full history and project. |
 | send a line to a thread | `t3_thread_send` with `mode: "auto"` | `steer` and `restart` fail on an idle thread. A Track's line reaches the Orchestrator as a user turn prefixed `[T3 Code: the agent in T3 thread "<id>" sent this message, not the user.]`. Top-level threads never wake their parent on completion; only these lines do. |
 | read a thread | `t3_thread_read` | Page with `afterPosition`; `activity` view shows provisioning errors. |
+| read a thread's live state | `t3_thread_list` with `projectId` | One call lists every Track of a project: `status` (`running` is an active run; `completed` is an ended turn), `latestRunId` and `updatedAt`. An ended Track turn sends nothing, so only this read shows it. |
 | run a Worker that wakes the Orchestrator | `delegate_task` | Completion arrives as a "Delegated task … [completed]" user turn. From a home project that is not a git repository, it cannot open a worktree or run in another project ("A local task runs in this thread's project"; "Unable to resolve the parent checkout commit"): code Workers belong to the owning Track. |
 | watch a PR | `watch_pull_request` | Updates arrive as "Update on pull request #N" user turns until merge; `unwatch_pull_request` before settling. |
 | ask the human for a secret | `request_secret` | A private card; the value never enters the chat. |

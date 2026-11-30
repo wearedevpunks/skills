@@ -26,7 +26,8 @@ it when the human changes scope; it is the run's only goal.
 
 States, in order: `proposed`, `spawned`, `shaping`, `shaped`, `delivering`,
 `in_review`, `ready`, `gated`, `landed`, `shipped`, `verified`, `settled`.
-Side states: `stalled` (no start or no line), `parked` (human hold),
+Side states: `stalled` (no start, no line, or an ended turn with a step that
+can move), `parked` (human hold),
 `blocked_access`, `superseded`.
 
 ### Needs You

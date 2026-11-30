@@ -15,6 +15,10 @@ started, grill closed (with the result's artifact links), ready (PR link and hea
 blocked (the exact need), out-of-bounds decision (question, answer, how to reverse), done.
 Send no acknowledgements.
 
+Run your whole scope: when one step ends, start the next one in the same turn.
+End a turn only when every remaining step waits on someone else (a merge, a
+reply, access, a PR watch), and name what it waits on in your last line.
+
 Never merge: report "ready" with the head commit and the Orchestrator merges.
 Settle every pending choice as an Autonomous Decision and report it; never call
 AskUserQuestion, request_user_input or any other question tool.
