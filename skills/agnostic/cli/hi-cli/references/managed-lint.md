@@ -147,6 +147,13 @@ sets `HI_COMMIT_GATE=1`, and with it managed lint enumerates an owner only from
 files in the index, so that run sees only staged content and lints no untracked
 file. Type-aware rules that resolve an import can still read an untracked file.
 
+`--scope <scope>` resolves and lints only that Software Scope, so one broken
+scope fails only its own call and the root run. Without `--scope`, the runner
+lints the Software Scopes concurrently, `os.availableParallelism()` at a time;
+set `HI_LINT_CONCURRENCY` or pass `--concurrency <n>` (a positive integer) to
+change that. Output stays grouped per scope in route order; the exit code is 0
+when clean, 1 for findings and 2 for an operational failure in any scope.
+
 Package scripts, root dispatch, CI invoking those scripts, Lefthook, edited-file
 verification, and update validation must consume the same route. Managed Oxlint
 uses the explicit config with nested discovery disabled. Root dispatch adds no
