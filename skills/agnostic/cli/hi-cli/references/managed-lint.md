@@ -141,7 +141,11 @@ of argv. The runner streams Oxlint output through a temporary file and batches
 file arguments below the operating-system limit, so a very large report is still
 classified as findings. The Commit Gate passes its staged file list to the
 runner through the file named by `HI_STAGED_FILES_PATH`; a lint configuration
-change still lints the full owner file set.
+change still lints the full owner file set. While its checks run, the gate
+hides unstaged edits of tracked files and restores them afterwards. It also
+sets `HI_COMMIT_GATE=1`, and with it managed lint enumerates an owner only from
+files in the index, so that run sees only staged content and lints no untracked
+file. Type-aware rules that resolve an import can still read an untracked file.
 
 Package scripts, root dispatch, CI invoking those scripts, Lefthook, edited-file
 verification, and update validation must consume the same route. Managed Oxlint
