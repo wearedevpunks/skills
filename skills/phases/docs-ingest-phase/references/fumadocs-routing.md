@@ -62,7 +62,7 @@ Done when, for every changed article, its `meta.json` lists it, its discovery-ma
 
 ## Machine views
 
-The machine views that the wiki contract lists as discovery entrypoints, for Fumadocs typically `llms.txt`, `llms-full.txt`, per-page Markdown and search, serve the same routed corpus as the page tree. An article that meets [Discovery](#discovery) reaches every one of them; repository readers and HTTP readers see the same canonical articles.
+The machine views that the wiki contract lists as discovery entrypoints, for Fumadocs typically `llms.txt`, `llms-full.txt`, per-page Markdown and search, serve the routed articles their reader may see. In a wiki without access control, an article that meets [Discovery](#discovery) reaches every one of them. When the contract puts a section behind sign-in, its articles reach only the signed-in views: check such an article on disk and through its signed-in page, and expect it to be absent from the public exports.
 
 The raw home, `index.md`, `log.md` and every other file outside the collection stay outside the HTTP exports. When an article cites a raw original, link its repository path and mark it repository-only. Claim HTTP availability or a wider audience only for routed pages, within the contract's visibility policy.
 
