@@ -3,13 +3,15 @@
 ## Entry Guard
 
 Enter only when the router selected this gate: the event is a Track line, a
-PR event, a Worker result, or a human reply that the Ledger Events do not yet
-hold. Listen is the steady state of the run.
+sibling message, a PR event, a Worker result, or a human reply that the Ledger
+Events do not yet hold. Listen is the steady state of the run.
 
 ## Inputs
 
 - the current event, with its send time
-- the Charter and Ledger
+- the Charter and Ledger, with the Siblings row of a sibling message
+- [the Host binding](../references/hosts.md) Relay Envelope, for a line from
+  another run
 - the live PR state of any PR the event names
 - the live state of each live Track, read in this turn before a report
 
@@ -31,7 +33,24 @@ Ledger write.
      already `delivering` changes nothing. On "ready" with a commit: record the
      commit and mark the Track `ready`. On a cross-Track need: send it to the
      owning Track. On an out-of-bounds decision: add it to Decisions and to
-     Needs you.
+     Needs you. A Remote Track's `track-line` through the relay is a Track
+     line.
+   - **Sibling message.** Read its Relay Envelope and write the Siblings
+     row's Last message. An `overlap` line from a run with no row adds the
+     row.
+     - `overlap`: record the overlap. For a new row, reply `overlap` with this
+       run's Tracks in it, and propose an `agreement` for each order the
+       overlap needs.
+     - `agreement`: a quoted proposal of this run becomes `agreed`. A
+       proposal that fits this run's Track graph and Charter is accepted as
+       an Autonomous Decision: write it `agreed`, then send the same text
+       back. Answer any other proposal with a counter `agreement`.
+     - `status`: record it against each agreement and each
+       `<sibling-run>/<track>` dependency that it names.
+     - `request`: send it as a cross-Track need to the owning Track of this
+       run, or add a `proposed` Track; send a `status` line when it lands.
+     - a command verb: record it in Events as `rejected_command`; the Tracks
+       change nothing.
    - **Start check result.** Started: mark the Track by its phase. Not
      started within 2 minutes: mark it `stalled`, read the thread's error,
      then spawn it again or open an access item.
@@ -55,6 +74,10 @@ Ledger write.
      line that names a next step ("Next: the full PR") is this case. Send
      the Track that step from its brief at once, mark it `stalled` until its
      run starts, and record the restart.
+   - `remote`: a Remote Track, whose live state no read reaches; the verdict
+     names its newest relayed line and send time. A wait in that line makes
+     it `waiting on <what>`; silence past its expected next line makes it
+     `stalled`.
 4. **Report.** After a change the human must see, send one report.
 
 ## Invariants
@@ -65,11 +88,12 @@ Ledger write.
 - A Human Gate opens only on approval as the skill defines it.
 - Every `running` claim in a report comes from a Liveness read in the same
   turn.
+- Listen sends Track commands only to Tracks in this run's Tracks table.
 
 ## Completion Evidence
 
 - an Events line for the event, with its send time
-- the changed Track, Needs-you or Decisions rows
+- the changed Track, Siblings, Needs-you or Decisions rows
 - before a report: one Liveness verdict per live Track, and the restart of
   each `stalled` one
 

@@ -37,5 +37,6 @@ plan satisfies the Plan Complete gate. Compiler
 readiness needs no additional approval gate.
 
 Emit the [common Phase Result](../references/context-continuity.md#common-phase-result)
-with pointers to the resulting proof or exact gap. Continue only in Full
-Delivery; otherwise stop at the requested boundary.
+with pointers to the resulting proof or exact gap. Write it to the
+[Delivery Handoff file](../references/phase-handoff.md#delivery-handoff-file).
+Continue only in Full Delivery; otherwise stop at the requested boundary.

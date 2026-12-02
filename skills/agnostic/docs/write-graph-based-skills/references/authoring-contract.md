@@ -194,6 +194,24 @@ Completion criterion:
   in [Human Steering Terminal](#human-steering-terminal); the planned human-checkpoint row remains distinct.
 - repairs are present only when match is No.
 
+## graph.json
+
+Every graph-based skill ships `<target-skill>/graph.json`, the machine-readable route graph. Tools, such as a run panel, read this file and never parse `phases/router.md`. [`scripts/graph-json.mjs`](../scripts/graph-json.mjs) in this skill produces and checks it; edit the router and gates, then regenerate.
+
+- `node scripts/graph-json.mjs generate <target-skill>` writes the file from `phases/router.md` and the gate files.
+- `node scripts/graph-json.mjs check <skill-dir...>` exits 1 and names each drifted gate, outcome, or edge. It skips a folder without `phases/router.md`.
+
+Shape, `schemaVersion` 1:
+
+- `gates`: one entry per file in `phases/` except `router.md`, sorted by `id` (file name without `.md`), with `file`, `title` (first `#` heading), `inputs` (items of the `Inputs` section), and `outputs` (items of the first `Declared Exits`, `Exit`, `Output`, `Output Contract`, `Completion State`, or `Completion` section). Items are the top-level list items, else the paragraphs.
+- `outcomes`: each non-gate route that the router writes as `terminal`, `blocked`, or `checkpoint` followed by a backticked id, with that word as its `kind`.
+- `edges`: one `{ "from": "router", "to", "when" }` per route in a router block (list item, table row, or paragraph), in router order. `when` is the block text; for a table row, only the cells that name no route and hold no priority number. Every gate exit re-enters the router, so the file has no gate-to-router edges.
+
+Write each route so the parser sees it: link a selected gate as `[gate.md](gate.md)`, and write a non-gate route as `terminal`, `blocked`, or `checkpoint` followed by its backticked id.
+
+Completion criterion:
+- `check` exits 0 for the target skill after the last router or gate edit.
+
 ## Final Audit
 
 - All mandatory obligations map to states and gates.

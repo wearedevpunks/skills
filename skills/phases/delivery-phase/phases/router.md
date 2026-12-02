@@ -4,6 +4,10 @@ Choose one next phase from current durable authority.
 
 1. Apply [context continuity](../references/context-continuity.md): select
    trigger-specific instructions, validate required pointers and warm/cold mode.
+   A cold route first reads the goal's
+   [Delivery Handoff file](../references/phase-handoff.md#delivery-handoff-file)
+   when it exists; its `gate` is the expected route and its pointers name the
+   authority to recheck. Steps 2–9 decide; current evidence wins over the file.
    A failed resolution emits the common Phase Result and blocks its action.
 2. Preserve terminal `human_steering_required` until its recorded access is
    present. New missing-access evidence selects
@@ -60,10 +64,10 @@ readback, before its exit. On every entry, the router reads back the linked
 Tasks first; a stale ticket gets its missing fact recorded before any phase is
 selected.
 
-Read only the selected phase. Each exit emits the common Phase Result. Full
-Delivery re-enters here; other modes stop at the requested boundary. An unclear
-goal takes its recommended reading as an out-of-bounds
-[Autonomous Decision](../SKILL.md#afk).
+Read only the selected phase. Each exit emits the common Phase Result and
+writes it to the Delivery Handoff file. Full Delivery re-enters here; other
+modes stop at the requested boundary. An unclear goal takes its recommended
+reading as an out-of-bounds [Autonomous Decision](../SKILL.md#afk).
 
 Same-goal revision, resume, rebase, commit, retry and handoff keep the goal's
 Pass Reports, so its pass count persists. Only an explicitly new delivery goal

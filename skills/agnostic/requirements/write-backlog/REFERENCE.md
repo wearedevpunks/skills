@@ -7,14 +7,15 @@ result. Callers neither select provider primitives nor perform writes.
 
 Required input:
 
-- operation: initialize/reconstruct, Fog/Grilling/support intake, Business
-  projection, Functional projection, delivery projection, Normalization,
+- operation: initialize/reconstruct, Fog/Grilling/support intake, Bug intake,
+  Business projection, Functional projection, delivery projection, Normalization,
   delivery status, or issue reconciliation
 - durable wiki identity for every intended object and stable provider identity
   for every known object
 - immutable accepted evidence authorizing projection, Normalization, or a
-  delivery-state operation; intake instead carries exact parent, kind, durable
-  identity, and bounded unknown
+  delivery-state operation; Fog intake instead carries exact parent, kind,
+  durable identity, and bounded unknown; Bug intake carries the Ticket Source,
+  source key, and template sections
 - proposed semantic delta, source wording, immutable source links, and expected
   provider state
 - exact `V*` milestone for every Story and derived Task
@@ -33,6 +34,7 @@ Product/Backlog Root
                 └── Task [same V* + blocker relations when derived]
 
 Fog ──lateral provenance/enrichment──> Product Area | Initiative | Epic | Story | Task
+Bug ──lateral, no parent──> triage in its Bug Run
 ```
 
 Product Areas are stable product responsibilities. Initiatives are business

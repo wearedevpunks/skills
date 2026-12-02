@@ -9,6 +9,8 @@ a new human request for work.
 
 - the human request and every thread, issue, spec or plan it names
 - the open run's Charter and Ledger, when a run exists
+- each live Orchestrator Run or Delivery Run in another VM that the request
+  names
 - [the Host binding](../references/hosts.md)
 
 ## Actor-Like Gate Boundary
@@ -39,10 +41,13 @@ run, or hand to a Worker. It writes no code and starts no thread.
    | Smaller than one PR, no decision, read-only | Worker |
    | Smaller than one PR, changes code | small Track in the owning repository |
    | Existing thread the human names | Adopt |
+| Delivery Run in another VM that the request names | Remote Track adopt |
+| Live Orchestrator Run whose work overlaps, named by the request | Siblings row, then an `overlap` line to it |
 
 4. **Write.** With no run, create `.orchestrator/<run>/ledger.md` with its Run
    section (state `open`) and the request's exit criteria. Add each routed
-   scope as a `proposed` Track row or a pending adopt. A request that a live
+   scope as a `proposed` Track row or a pending adopt. Write each Siblings
+   row before its `overlap` line goes out. A request that a live
    Track already covers adds nothing; a human hold ("we do this later") marks
    its Track `parked`.
 
@@ -54,7 +59,8 @@ run, or hand to a Worker. It writes no code and starts no thread.
 ## Completion Evidence
 
 - a Ledger Decisions entry for orchestrate or go solo
-- a Track row, adopt entry, Worker entry, or `already_tracked` note per scope
+- a Track row, adopt entry, Siblings row, Worker entry, or `already_tracked`
+  note per scope
 
 ## Declared Exits
 

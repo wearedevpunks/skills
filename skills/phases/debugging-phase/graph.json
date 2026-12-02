@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "skill": "debugging-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "answer",
+      "file": "phases/answer.md",
+      "title": "Answer",
+      "inputs": [
+        "the Triage Record: the blind research facts that answer the question",
+        "the installed `$write-backlog`"
+      ],
+      "outputs": [
+        "`done`: the readback shows the answer and the closed status.",
+        "`blocked`: a `write-backlog` write fails; the record names it."
+      ]
+    },
+    {
+      "id": "close",
+      "file": "phases/close.md",
+      "title": "Close",
+      "inputs": [
+        "the Triage Record: the linked work and the facts that selected `close`",
+        "the installed `$write-backlog`"
+      ],
+      "outputs": [
+        "`done`: the readback shows the writeback.",
+        "`blocked`: a `write-backlog` write fails; the record names it."
+      ]
+    },
+    {
+      "id": "diagnose",
+      "file": "phases/diagnose.md",
+      "title": "Diagnose",
+      "inputs": [
+        "the evidence record and its reproduction",
+        "Bug entry: the Triage Record, with its linked `may cause` pull requests and its blind research facts",
+        "`implement-spec`'s `references/validation-scope.md` (Verification Tiers, New Discriminator, Observation Manifest)"
+      ],
+      "outputs": [
+        "`complete`: one cause is confirmed with its criteria result.",
+        "`blocked`: no cause is proven after the diagnostic plan is spent; the record names the missing observation.",
+        "`human_steering_required`: standalone only, when the next action exceeds the run's bounds; the record holds the evidence and the decision needed."
+      ]
+    },
+    {
+      "id": "escalate",
+      "file": "phases/escalate.md",
+      "title": "Escalate",
+      "inputs": [
+        "the Triage Record and the evidence record, when one exists",
+        "the escalation item that decided, with its evidence",
+        "the installed `$write-backlog`"
+      ],
+      "outputs": [
+        "`done`: the readback shows the Fog and the closed, linked Bug.",
+        "`blocked`: a `write-backlog` write fails; the record names it."
+      ]
+    },
+    {
+      "id": "fix",
+      "file": "phases/fix.md",
+      "title": "Fix",
+      "inputs": [
+        "the evidence record: reproduction, matrix, confirmed cause",
+        "the run's bounds: scoped entry, the caller's delivery scope; Bug and standalone entries, the Bug's scope or the reported behavior"
+      ],
+      "outputs": [
+        "`complete`: the fix is verified. Hand off review by entry:",
+        "`blocked`: the patch needs a change outside the run's bounds, or the verification cannot run; the record names it."
+      ]
+    },
+    {
+      "id": "reproduce",
+      "file": "phases/reproduce.md",
+      "title": "Reproduce",
+      "inputs": [
+        "Bug entry: the Bug ticket and the Triage Record",
+        "standalone: the broken behavior, artifact links or paths, the reproduction command or manual scenario, the expected and the observed behavior",
+        "scoped entry: the validation or review failure and the caller's scope",
+        "routed learning artifacts on prior bugs, edge cases and prevention notes in the scope"
+      ],
+      "outputs": [
+        "`complete`: the status is `reproduced` or `not reproduced`.",
+        "`blocked`: the reproduction needs access, an artifact or an environment that the run lacks; the record names it."
+      ]
+    },
+    {
+      "id": "ship",
+      "file": "phases/ship.md",
+      "title": "Ship",
+      "inputs": [
+        "the evidence record and the Triage Record",
+        "the Bug ticket",
+        "in a Factory Run, the land reference that the first message carries"
+      ],
+      "outputs": [
+        "`done`: the fix is merged, verified on the Environment Target, and the Bug is closed.",
+        "`complete`: outside a Factory Run, the pull request is open and the review command is handed to the human.",
+        "`blocked`: a pipeline, merge or `write-backlog` write fails after the land reference's own retries; the record names it."
+      ]
+    },
+    {
+      "id": "triage",
+      "file": "phases/triage.md",
+      "title": "Triage",
+      "inputs": [
+        "the Bug ticket: key, URL, and every Bug issue template section",
+        "the repository at its current revision",
+        "the installed `$parallel-research`, `$model-checking` and `$write-backlog`",
+        "escalation criteria"
+      ],
+      "outputs": [
+        "`complete`: the Triage Record holds one route and the linked work is on the ticket.",
+        "`blocked`: blind research is unavailable, the ticket lacks a template section that triage needs, or a `write-backlog` write fails; the record names the blocker."
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "human_steering_required",
+      "kind": "terminal"
+    },
+    {
+      "id": "blocked",
+      "kind": "blocked"
+    },
+    {
+      "id": "returned",
+      "kind": "terminal"
+    },
+    {
+      "id": "done",
+      "kind": "terminal"
+    },
+    {
+      "id": "fixed",
+      "kind": "terminal"
+    }
+  ],
+  "edges": [
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "The handoff outcome is `human_steering_required` and the decision it names is still open: terminal `human_steering_required`."
+    },
+    {
+      "from": "router",
+      "to": "blocked",
+      "when": "Bug or standalone entry whose handoff outcome is `blocked` and whose blocker still holds: blocked `blocked`."
+    },
+    {
+      "from": "router",
+      "to": "returned",
+      "when": "Scoped entry whose last gate exit is `blocked`, or whose confirmed cause has the criteria result `escalate`: terminal `returned`."
+    },
+    {
+      "from": "router",
+      "to": "triage",
+      "when": "Bug entry with no route in the Triage Record: triage.md."
+    },
+    {
+      "from": "router",
+      "to": "done",
+      "when": "Bug entry whose handoff outcome is `done` and whose ticket readback shows the route's writeback: terminal `done`."
+    },
+    {
+      "from": "router",
+      "to": "close",
+      "when": "Bug entry, route `close`: close.md."
+    },
+    {
+      "from": "router",
+      "to": "answer",
+      "when": "Bug entry, route `question`: answer.md."
+    },
+    {
+      "from": "router",
+      "to": "escalate",
+      "when": "Bug entry whose route is `product_decision`, or whose confirmed cause has the criteria result `escalate`: escalate.md."
+    },
+    {
+      "from": "router",
+      "to": "reproduce",
+      "when": "Fix path with no reproduction status: reproduce.md."
+    },
+    {
+      "from": "router",
+      "to": "diagnose",
+      "when": "Fix path with no `confirmed` cause: diagnose.md."
+    },
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "Standalone whose confirmed cause has the criteria result `escalate`: terminal `human_steering_required`."
+    },
+    {
+      "from": "router",
+      "to": "fix",
+      "when": "Fix path with no verified fix: fix.md."
+    },
+    {
+      "from": "router",
+      "to": "fixed",
+      "when": "Bug entry whose ship outcome is `complete`, with the pull request open outside a Factory Run: terminal `fixed`."
+    },
+    {
+      "from": "router",
+      "to": "ship",
+      "when": "Bug entry with a verified fix: ship.md."
+    },
+    {
+      "from": "router",
+      "to": "fixed",
+      "when": "Standalone with a verified fix and the review command handed over: terminal `fixed`."
+    },
+    {
+      "from": "router",
+      "to": "returned",
+      "when": "Scoped entry with a verified fix: terminal `returned`."
+    }
+  ]
+}

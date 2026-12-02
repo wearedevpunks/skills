@@ -15,8 +15,13 @@ create-spec -> write-backlog`; `SPEC.md` need not exist to run this compiler.
    readiness, authority, freshness, retention, and handoff. Read the grill status
    first, then the durable log. Reconcile stable question IDs, explicit
    supersession, and the current glossary. Read referenced evidence and routed
-   learnings needed to establish the accepted scope. Stop with the contract's
-   atomic `architecture-not-ready` result when material inputs are unresolved.
+   learnings needed to establish the accepted scope. When the accepted scope
+   changes existing code, ground its current behavior with the installed
+   `$parallel-research` blind mode: write the questions from the accepted
+   decisions, keep the grill on the coordinator side, and record the blind
+   report as observed current behavior evidence; each `not found` item stays
+   an explicit unknown. Stop with the contract's atomic
+   `architecture-not-ready` result when material inputs are unresolved.
 2. Resolve the planning surface and capability folder through
    [create-spec's folder-naming.md](../create-spec/references/folder-naming.md).
    Use `ARCHITECTURE.md` in that folder, applying the same identity and collision

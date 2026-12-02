@@ -122,5 +122,7 @@ route.
 Before review, completion is a durable `review_due` handoff plus an invocation
 context; full delivery consumes it immediately. After `$review-phase` returns,
 `review_routed` records `pass_report`, `review_run_id`, stable finding ids,
-`route.primary`, `route.secondary_debt` and the resulting state. Full delivery
-re-enters routing; other modes stop at their boundary.
+`route.primary`, `route.secondary_debt` and the resulting state. Each exit
+writes its Phase Result to the
+[Delivery Handoff file](../references/phase-handoff.md#delivery-handoff-file).
+Full delivery re-enters routing; other modes stop at their boundary.

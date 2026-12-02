@@ -36,6 +36,9 @@ Artifacts: obligation map below.
 | Landing verified on the live target | yes | yes | Worker verdict | verify | one of three methods recorded |
 | Go solo and reopen | yes | yes | Ledger Run state | intake, settle, solo, reopen | invariant evidence recorded |
 | Host tools named only in the Host binding | yes | n/a | `references/hosts.md` | skill | test greps every other file |
+| Command only own Tracks (INV-003) | yes | yes | Siblings rows, Events `rejected_command` | intake, listen, merge, ship, settle | no command verb goes to a sibling run or its Track |
+| Merge and deploy only when agreements hold | yes | yes | Siblings Agreements, `status` lines | merge, ship | agreement check before each merge or deploy |
+| Ledger names the current gate | yes | yes | Run section Current gate | every gate | `graph.json` gate id written at gate entry |
 
 Domain state: graph authoring selected; no direct-composition exception.
 
@@ -170,6 +173,39 @@ Validation: every mandatory obligation maps to a gate and an evidence
 artifact; every exit writes the Ledger; `human_steering_required` keeps its
 terminal and resumption condition; `node --test
 tests/orchestrator-phase-graph.contract.test.mjs` passes.
+
+Next suggested route: none
+
+Blockers: none
+
+Resume identity: none
+
+## Repair Outcome: Siblings and Factory Host Binding
+
+Phase: repair (router, intake, listen, merge, ship, spawn, split, settle)
+
+Status: complete
+
+Scope: Software Factory AC-150, AC-151 and Spec Invariant INV-003 (no
+Orchestrator Run commands another's Tracks); grill Q86, Q89, Q121.
+
+Artifacts: `SKILL.md` Siblings; `references/ledger.md` Current gate,
+Siblings, agreement check, sibling `Depends on`, Remote Track Thread;
+`references/hosts.md` Factory binding, relay Capability, Relay Envelope and
+command verbs; `references/track-brief.md`; `references/report.md`;
+`graph.json` regenerated.
+
+Validation: `node apps/cli/skills/agnostic/docs/write-graph-based-skills/scripts/graph-json.mjs check apps/cli/skills/phases/orchestrator-phase`
+exits 0; host tool names occur only in `references/hosts.md`.
+
+| Scenario | Predicted route | Derived route | Match |
+| --- | --- | --- | --- |
+| Request names an overlapping live Orchestrator Run | intake writes the Siblings row, sends `overlap` | row 4 | Yes |
+| Sibling `overlap` or `agreement` line | listen records it, answers or accepts | row 11 | Yes |
+| Ready Track whose agreement does not hold | merge `waiting_agreement`; the sibling's `status` line → listen → merge | rows 12, 11, 12 | Yes |
+| Landed Track whose deploy agreement does not hold | ship `waiting_agreement` | row 13 | Yes |
+| Sibling sends a command verb | listen records `rejected_command`; no Track moves | row 11 | Yes |
+| Remote Track adopt in the factory | spawn sends `brief` through the relay; its `track-line` lines → listen | rows 10, 11 | Yes |
 
 Next suggested route: none
 

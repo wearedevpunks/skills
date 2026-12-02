@@ -144,5 +144,7 @@ with `Autonomous Decisions: none`. Then report:
 - exit: done, blocked, or split into follow-up
 
 Emit the [common Phase Result](../references/context-continuity.md#common-phase-result)
-with pointers to this completion evidence. Continue only in Full Delivery;
+with pointers to this completion evidence. Write it to the
+[Delivery Handoff file](../references/phase-handoff.md#delivery-handoff-file).
+Continue only in Full Delivery;
 otherwise stop at the requested boundary.

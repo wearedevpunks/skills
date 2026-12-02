@@ -30,5 +30,6 @@ never reaches this phase.
 ## Exit
 
 Emit the [common Phase Result](../references/context-continuity.md#common-phase-result)
-with pointers to the access record. In every mode, resume routing when the
-named access is present.
+with pointers to the access record. Write it to the
+[Delivery Handoff file](../references/phase-handoff.md#delivery-handoff-file).
+In every mode, resume routing when the named access is present.

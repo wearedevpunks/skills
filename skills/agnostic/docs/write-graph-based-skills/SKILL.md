@@ -58,6 +58,7 @@ Every produced graph-based skill must use this shape:
 <target-skill>/
 ├── SKILL.md
 ├── AUTHORING-HANDOFF.md
+├── graph.json
 └── phases/
     ├── router.md
     └── <gate>.md
@@ -66,6 +67,7 @@ Every produced graph-based skill must use this shape:
 - `SKILL.md` contains bootstrap and invocation guidance. It does not contain executable gate bodies.
 - `phases/` is flat. It contains `router.md` and one `<gate>.md` for every executable gate or step selected by the target router.
 - Every target gate file defines: guard, inputs, bounded action or delegation, invariants, completion evidence, declared exits, and durable handoff.
+- `graph.json` is the generated route graph that tools read. Produce and check it with the [`graph.json` contract](references/authoring-contract.md#graphjson).
 - `AUTHORING-HANDOFF.md` is this creator workflow's durable authoring record. It is separate from the target skill's runtime handoffs.
 - `references/` is optional. Add it only for shared or genuinely conditional material, and keep executable gate bodies out of it.
 - Every operational reference is reachable from the root, router, or selected phase.

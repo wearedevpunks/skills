@@ -1,10 +1,11 @@
 # Quality family
 
-This family reviews, debugs, hunts bugs, resolves debt, audits tests and architecture, researches, prototypes, and secures. Review is one script-driven pass: `$review-phase` prepares the change with `scripts/review.mjs`, one fresh reviewer subagent finds and verifies its own findings, and `retain` commits one Pass Report. The reviewer brief carries the whole lens, so no separate lens skill loads. Findings carry a `return_route` that `$delivery-phase` consumes. Runtime failures go through `$debugging-phase`, which reproduces with `$verify-behavior` and proves causes with `$debug-agent`. Bug hunts and debt run as human-started phase pairs.
+This family reviews, debugs, hunts bugs, resolves debt, audits tests and architecture, researches, prototypes, and secures. Review is one script-driven pass: `$review-phase` prepares the change with `scripts/review.mjs`, one fresh reviewer subagent finds and verifies its own findings, and `retain` commits one Pass Report. The reviewer brief carries the whole lens, so no separate lens skill loads. Findings carry a `return_route` that `$delivery-phase` consumes. Bugs and runtime failures go through `$debugging-phase`: a Bug ticket is triaged first, then takes one route; its fix path reproduces with `$verify-behavior` and proves causes with `$debug-agent`. Debt runs as a human-started phase pair.
 
 - `$review-phase` → `review.mjs prepare` → reviewer subagent → `review.mjs retain` → Pass Report `route` → `$delivery-phase`
-- `$debugging-phase` → `$verify-behavior` (reproduce) → `$debug-agent` → fix → rerun
-- `$bug-discovery-phase` → human → `$bug-resolution-phase` → `$debugging-phase` | `$docs-ingest-phase`
+- `$debugging-phase` (Bug) → triage (blind `$parallel-research`, State Inventory, linked work) → close | answer | escalate (Fog) | fix → ship
+- `$debugging-phase` fix path → `$verify-behavior` (reproduce) → `$debug-agent` → fix → rerun
+- `$retro-phase` (run | batch) → mine → classify (shared escalation criteria) → write-tickets (Bug | Fog via `$write-backlog`)
 - `$resolve-debt-phase` → `$requirements-phase` → human → `$delivery-phase` → `$resolve-debt-phase`
 
 ## `$review-phase`
@@ -17,13 +18,14 @@ Explicit-only; Pack `planning`. One Full Code Review Pass of a committed Git cha
 - **Source:** `.agents/skills/review-phase/SKILL.md`, `references/{reviewer,routing}.md`, `scripts/{review,review-contract}.mjs`
 
 ## `$debugging-phase`
-Model-invoked; Pack `debug`. Runtime-evidence debugging, standalone or scoped inside delivery.
-- **Use when:** broken behavior, failing smoke checks, logs, recordings; inside delivery: an `$implement-spec` verify mismatch, an `$update-verification-skill` `product-failure`, or a review finding with `return_route: debugging`. **Not for:** planning, requirements or design; a proven cause that needs only implementation (`$implement-spec`); static review (`$review-phase`).
-- **Steps:** 1 Classify entry; record artifacts, repro, expected vs observed; scan routed learnings. 2 Set bounds; delivery patches stay in scope. 3 Reproduce with `$verify-behavior` reproduce when visibly exercisable; done when the evidence matrix has a cited repro status. 4 `$debug-agent`: 3-5 hypotheses, each `confirmed | rejected | inconclusive` with cited evidence, cheapest Verification Tier first, New Discriminator before an expensive rerun; `$show-me` the matrix before choosing a cause. 5 Optional readonly `$parallel-research`. 6 Fix only proven causes, smallest patch; keep instrumentation until post-fix proof. 7 Rerun the failing check; record unrelated failures.
-- **Calls:** `$verify-behavior`, `$debug-agent`, `$show-me`, `$parallel-research`. **Called by:** human; `$delivery-phase` (`phases/debug.md`), `$implement-spec`, `$bug-discovery-phase`, `$bug-resolution-phase`.
-- **Writes:** no mandated file; output: mode, inputs, evidence matrix, root cause, changes, verification, exit. Delivery `phases/debug.md` writes evidence, cause, fix or blocker, rerun validation and preserved counters, then re-enters routing.
-- **Stops / gates:** exits fixed | blocked | `human_steering_required` (when bounds are exceeded). Inside AFK `$delivery-phase`, `human_steering_required` means missing access only; an exceeded bound or another blocker is an Autonomous Decision and debugging continues. `parallel: true` fans out readonly research only; disjoint fixes only after a proven cause. Delivery-internal repairs go to Focused Repair Validation; standalone review needs the human to invoke `$review-phase`.
-- **Source:** `.agents/skills/debugging-phase/SKILL.md`, `.agents/skills/delivery-phase/phases/debug.md`
+Model-invoked; Pack `debug`. Graph-based phase: Bug triage, then one route; runtime-evidence fix path for Bugs, standalone symptoms and scoped callers.
+- **Use when:** a Bug ticket or Bug Run; broken behavior, failing smoke checks, logs, recordings; inside delivery: an `$implement-spec` verify mismatch, an `$update-verification-skill` `product-failure`, or a review finding with `return_route: debugging`. **Not for:** planning, requirements or design; a proven cause that needs only implementation (`$implement-spec`); static review (`$review-phase`).
+- **Entries:** Bug entry (a Bug ticket; triage first; every ticket change through `$write-backlog`); standalone (no ticket; fix path; ends with the `$review-phase` command); scoped entry (`$delivery-phase` or `$review-phase`; fix path in the caller's scope; no triage, no ticket, no pull request; returns the Debugging Result).
+- **Steps:** `phases/router.md`, first match; each gate writes its record and re-enters. triage: blind `$parallel-research` over the Bug's scope, the State Inventory sweep (`$model-checking`, top Lead modelled), linked work (open and closed issues for the same signal, open PRs that may fix it, merged PRs that may cause it) linked on the ticket, then one route: `close` (duplicate, covered, not occurring) | `question` (answer and close) | `fix` | `product_decision` (`references/escalation-criteria.md`). close / answer / escalate (one Fog through `$write-backlog` Fog intake, Bug linked and closed; the Factory notifies the Owner when the run settles). Fix path: reproduce (`$verify-behavior` reproduce, or the State Bug path: Model, Check, Prove, Show; a Counterexample is the reproduction) → diagnose (`$debug-agent` 3-5 hypotheses, cheapest Verification Tier first, `$show-me` the matrix, escalation criteria on the cause) → fix (smallest patch, rerun, property with a Sensitivity Proof, State Bug: Model Runner `compare` bug ↔ fix + Pinned Replay, fix Model and `<flow>.leads.md` committed) → ship (Bug entry: `$pr`, the land reference merges in a Factory Run, verify on the Environment Target, close the Bug).
+- **Calls:** `$parallel-research` (blind), `$model-checking`, `$write-backlog`, `$verify-behavior`, `$debug-agent`, `$show-me`, `$pr`. **Called by:** human; a Bug Run; `$delivery-phase` (`phases/debug.md`), `$implement-spec`; `$review-phase` routes `debugging` to its caller.
+- **Writes:** run dir `.devpunks/delivery/<bug key>/` (Bug entry) or `.devpunks/debugging/<slug>/` (standalone): `triage.md`, `evidence.md`, `models/`, `handoff.md` (Debugging Handoff: `entry, bug, gate, phase, outcome, route, pull_request, next_action, blocker, autonomous_decisions`; `outcome: done` is a run's done signal); scoped entry writes no file. Ticket writes only through `$write-backlog`.
+- **Stops / gates:** outcomes `done` (Bug route finished, readback matches), `fixed`, `returned` (scoped), `blocked`, `human_steering_required` (standalone bound or escalation). Inside AFK `$delivery-phase`, `human_steering_required` means missing access only; an exceeded bound or another blocker is an Autonomous Decision. Readonly fan-out only before a proven cause.
+- **Source:** `.agents/skills/debugging-phase/SKILL.md`, `phases/router.md`, `phases/{triage,close,answer,escalate,reproduce,diagnose,fix,ship}.md`, `references/{run-state,escalation-criteria,state-inventory,state-bug}.md`, `graph.json`
 
 ## `$debug-agent`
 Model-invoked; Pack `debug`. Hypothesis-driven debugging with NDJSON runtime logs until cited log lines prove the root cause.
@@ -34,23 +36,15 @@ Model-invoked; Pack `debug`. Hypothesis-driven debugging with NDJSON runtime log
 - **Stops / gates:** no `setTimeout`/`sleep` fixes; secrets never logged; other sessions' logs untouched; rejected-hypothesis code reverted.
 - **Source:** `.agents/skills/debug-agent/SKILL.md`
 
-## `$bug-discovery-phase`
-Explicit-only; Pack `debug`. Readonly AFK ClawPatch discovery, report and triage.
-- **Use when:** a bug hunt over PR changes, a highlighted diff, supplied code or named paths; full codebase only with no PR and no certain scope, or on request. **Not for:** fixes (`$bug-resolution-phase`), runtime proof (`$debugging-phase`), debt docs (`$docs-ingest-phase`).
-- **Steps:** 1 Write the Preflight Record (repo root, scope, provider, model, limit, jobs, state dir, report path, dirty posture, output format) before any long run. 2 Inherit the launcher provider; `--provider/--model` only on user override. 3 `doctor`, `status`, existing `.clawpatch/`. 4 `review` or `ci`, then `report` (`--json` to redirected stdout; `--output` is Markdown; `--include-dirty` on request). 5 Rank findings 0-10: 8-10 → `$bug-resolution-phase` or `$debugging-phase`; 5-7 → inspect, revalidate or defer; 0-4 → triage or stop.
-- **Calls:** ClawPatch CLI. **Called by:** human.
-- **Writes:** `.clawpatch/` state and ledger; `.clawpatch/reports/<name>.md`; optional redirected JSON.
-- **Stops / gates:** stops before mutation; resolution needs a new explicit request; findings are static-review candidates; `fix --finding` and `open-pr` refused.
-- **Source:** `.agents/skills/bug-discovery-phase/SKILL.md`, `REFERENCE.md`
-
-## `$bug-resolution-phase`
-Explicit-only; Pack `debug`. Resolves selected ClawPatch findings through classification, bounded fixes, triage, debt routing and revalidation.
-- **Use when:** one finding ID, or a user-bounded batch sharing a root cause, file set, validation path or contract gap. **Not for:** discovery, which `$bug-discovery-phase` runs.
-- **Steps:** 1 `clawpatch show` + `report`. 2 Capture ID, paths, evidence, claim, status, scope. 3 Classify `resolve-now | needs-runtime-debugging | tech-debt | false-positive | blocked`. 4 Route: resolve-now → Harness edits + focused checks; runtime → `$debugging-phase` with finding context (it owns the fix); tech-debt → ClawPatch triage, then `$docs-ingest-phase` with finding ID, evidence, reason, human-review question; false-positive → proof + `triage --status false-positive`; blocked → record the missing item. 5 Focused verification, then `clawpatch revalidate` or triage. Done when every finding has classification, route, verification and ClawPatch state.
-- **Calls:** `$debugging-phase`, `$docs-ingest-phase`. **Called by:** human (after `$bug-discovery-phase`).
-- **Writes:** source edits (resolve-now); `.clawpatch/` triage/state.
-- **Stops / gates:** ambiguous request → ask for the finding ID; `fix --finding` / `open-pr` only on a clear user request; one fix per worker.
-- **Source:** `.agents/skills/bug-resolution-phase/SKILL.md`, `REFERENCE.md`
+## `$retro-phase`
+Model-invoked; Pack `debug`. Graph-based phase: mines finished work for findings and writes each one as a Bug or a Fog ticket. Tickets are its only output.
+- **Use when:** a Retrospective Run, a batch retrospective over recent runs, or a retro of a named run or session whose findings go to the backlog. **Not for:** editing a skill, `AGENTS.md`, `CLAUDE.md`, Codebase Rule or source file; such a change becomes a ticket. A retro whose findings stay in the session is `$retro`.
+- **Entries:** run entry (one Factory Run that the factory names at Settle, with its ledger signals, or a run or session transcript that a human names; each signal is explained); batch entry (the runs since the last batch, their saved transcripts and the panel's gate and Agent-question answers; only patterns that repeat in two or more sources become findings). Both skip each source run that a retro-sourced ticket started.
+- **Steps:** `phases/router.md`, first match; each gate writes its record and re-enters. mine: read or exclude each source, trace each ledger signal to its cause, list each human correction, apply the `$retro` categories → Mining Record findings with cited evidence (no finding → `done`). classify: the shared `$debugging-phase` escalation criteria decide Bug (`Fix 1-4` all hold) or Fog (`Escalate <n>`); a Harness finding goes to the Harness Intelligence backlog, every other finding to the project's backlog; source key `retro:<goal>:<id>`. write-tickets: `$write-backlog` Bug or Fog intake with Ticket Source `Retrospective Run`, then readback; a retry of a source key reads back the existing ticket.
+- **Calls:** `$retro` (candidate categories only), `$write-backlog`. **Called by:** human; a Retrospective Run of the factory.
+- **Writes:** run dir `.devpunks/delivery/<goal>/` (goal `retro-<source run id>`, `retro-<slug>` or `retro-batch-<YYYY-MM-DD>`), not committed: `mining.md`, `findings.md`, `handoff.md` (Retro Handoff: `entry, goal, gate, phase, outcome, tickets, next_action, blocker`; `outcome: done` is the done signal, `tickets: none` when there was no finding). Tickets only through `$write-backlog`.
+- **Stops / gates:** outcomes `done`, `blocked` (a source cannot be read, or a write or destination fails), `human_steering_required` (an ambiguity that `$write-backlog` leaves to a human). A retro never reviews a retro.
+- **Source:** `.agents/skills/retro-phase/SKILL.md`, `phases/router.md`, `phases/{mine,classify,write-tickets}.md`, `references/run-state.md`, `graph.json`
 
 ## `$resolve-debt-phase`
 Explicit-only; Pack `planning`. Takes one tech-debt item from validation through a resolution spec and a manual delivery handoff to closeout.

@@ -27,9 +27,12 @@ check to a Worker and keeps the Ledger write.
    - A new Track: spawn a thread in the project of its repository, on its
      start branch, with the Charter's model settings.
    - Adopt: send the adopt brief to the named thread.
+   - Remote Track: send the adopt brief as a `brief` line through the relay
+     to its Delivery Run.
 3. **Start check.** Run a Worker that waits until the Track's first run
-   starts and reports back. A Track whose first run has not started within 2
-   minutes becomes `stalled`; Listen reads its error.
+   starts and reports back; for a Remote Track, the Worker waits for its
+   relayed `started` line in the Ledger. A Track whose first run has not
+   started within 2 minutes becomes `stalled`; Listen reads its error.
 4. **Write.** Record the thread link and mark the Track `spawned`.
 
 ## Invariants

@@ -14,12 +14,16 @@ written to the project wiki before the run can complete.
    substitute `public-docs`, `specs`, or a context-only handoff. If the
    `project/research` route is missing, create its index and route metadata only
    as required by the wiki's existing conventions.
-2. Run 2-4 readonly lanes. Lanes never write the report.
+2. Run 2-4 readonly lanes (1-4 in [blind mode](BLIND-MODE.md)). Lanes never
+   write the report.
 3. After synthesis, the coordinator or one designated consolidator writes one
    Markdown report at the resolved wiki path. There is exactly one writer and
    one consolidated report. Include the primary source for every retained
    factual claim and separate facts, inferences, conflicts, and unresolved
-   product decisions.
+   product decisions. In blind mode the coordinator writes only the
+   `## Questions` section before dispatch, the blind consolidator writes the
+   `## Findings` section, and the report holds facts and `not found` items
+   only.
 4. Persist the consolidated report in the repository at the resolved intended
    project-wiki path before returning.
 

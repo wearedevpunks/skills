@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 1,
+  "skill": "orchestrator-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "charter",
+      "file": "phases/charter.md",
+      "title": "Charter",
+      "inputs": [
+        "the Ledger Run section and the routed scopes",
+        "each repository the scopes touch: CI configuration, PR review settings, deploy pipelines, env and secret tooling",
+        "the human's rule change, when present",
+        "the Charter contract and the Host binding"
+      ],
+      "outputs": [
+        "`complete` `charter_written`: the first Charter exists.",
+        "`complete` `charter_amended`: the named rule changed and affected Tracks were told."
+      ]
+    },
+    {
+      "id": "intake",
+      "file": "phases/intake.md",
+      "title": "Intake",
+      "inputs": [
+        "the human request and every thread, issue, spec or plan it names",
+        "the open run's Charter and Ledger, when a run exists",
+        "each live Orchestrator Run or Delivery Run in another VM that the request names",
+        "the Host binding"
+      ],
+      "outputs": [
+        "`complete` `orchestrate`: scopes are routed into the open run.",
+        "`complete` `go_solo`: the `go_solo` decision is recorded.",
+        "`no-op` `already_tracked`: live Tracks already cover the request."
+      ]
+    },
+    {
+      "id": "listen",
+      "file": "phases/listen.md",
+      "title": "Listen",
+      "inputs": [
+        "the current event, with its send time",
+        "the Charter and Ledger, with the Siblings row of a sibling message",
+        "the Host binding Relay Envelope, for a line from another run",
+        "the live PR state of any PR the event names",
+        "the live state of each live Track, read in this turn before a report"
+      ],
+      "outputs": [
+        "`complete` `event_recorded`: the Ledger holds the event and its effect.",
+        "`no-op` `stale_event`: current state has overtaken the event."
+      ]
+    },
+    {
+      "id": "merge",
+      "file": "phases/merge.md",
+      "title": "Merge",
+      "inputs": [
+        "the `ready` Track rows with their reported commits",
+        "the Charter: review gate per repository, merge style, Integration branch, Human Gates",
+        "the live PR state, checks and review results",
+        "the Siblings rows with their agreements, and the Host binding Relay Envelope"
+      ],
+      "outputs": [
+        "`complete` `merged`: the PR landed at the reported commit.",
+        "`checkpoint` `gated`: a Needs-you item holds the merge.",
+        "`no-op` `waiting_ready`: checks pending, review open, or head moved.",
+        "`no-op` `waiting_agreement`: an agreement with a sibling holds the merge.",
+        "`blocked` `merge_conflict`: the owning Track resolves the conflict and reports a new ready commit."
+      ]
+    },
+    {
+      "id": "reopen",
+      "file": "phases/reopen.md",
+      "title": "Reopen",
+      "inputs": [
+        "the Solo Thread's current work, its branch and its phase state",
+        "the run's Ledger and last Charter",
+        "the Track brief template and the Host binding"
+      ],
+      "outputs": [
+        "`complete` `reopened`: the fork owns the old work; this thread orchestrates."
+      ]
+    },
+    {
+      "id": "settle",
+      "file": "phases/settle.md",
+      "title": "Settle",
+      "inputs": [
+        "the `verified` Track rows and the run's exit criteria",
+        "the remaining routed scopes, if any",
+        "the Siblings rows and the Host binding Relay Envelope"
+      ],
+      "outputs": [
+        "`complete` `track_settled`: finished Tracks are closed.",
+        "`complete` `go_solo_due`: the `go_solo` decision is recorded.",
+        "`complete` `run_closed`: every exit criterion holds; the final report is sent."
+      ]
+    },
+    {
+      "id": "ship",
+      "file": "phases/ship.md",
+      "title": "Ship",
+      "inputs": [
+        "the `landed` Track rows",
+        "the Charter: release and deploy targets, their deploy and guard commands, Human Gates, secret stores",
+        "the Siblings rows with their agreements, and the Host binding Relay Envelope"
+      ],
+      "outputs": [
+        "`complete` `shipped`: each due target runs the landed version.",
+        "`checkpoint` `gated`: a Needs-you item holds a target.",
+        "`no-op` `deploy_busy`: a Worker waits for the target's guard to clear.",
+        "`no-op` `waiting_agreement`: an agreement with a sibling holds the deploy.",
+        "`blocked` `deploy_failed`: the failure goes to the owning Track as a defect.",
+        "`human_steering_required`: a deploy needs access no store holds and no other Track can move; the Ledger names the access."
+      ]
+    },
+    {
+      "id": "solo",
+      "file": "phases/solo.md",
+      "title": "Solo",
+      "inputs": [
+        "the `go_solo` decision and its evidence",
+        "the Track rows and open Needs-you items",
+        "the remaining scope and its phase route"
+      ],
+      "outputs": [
+        "`complete` `went_solo`: the thread runs the remaining phase itself.",
+        "`no-op` `solo_deferred`: live Tracks or their Needs-you items remain."
+      ]
+    },
+    {
+      "id": "spawn",
+      "file": "phases/spawn.md",
+      "title": "Spawn",
+      "inputs": [
+        "the `proposed` Track rows and pending adopts",
+        "the Charter (model settings, repositories, start branches)",
+        "the Track brief template and the Host binding"
+      ],
+      "outputs": [
+        "`complete` `spawned`: each Track is spawned or adopted, its Start check running.",
+        "`blocked` `spawn_failed`: the host refused the spawn; the Ledger records the error and Listen retries or opens an access item."
+      ]
+    },
+    {
+      "id": "split",
+      "file": "phases/split.md",
+      "title": "Split",
+      "inputs": [
+        "the routed scopes from Intake and the Charter",
+        "each scope's specs, plans, issues and open PRs"
+      ],
+      "outputs": [
+        "`complete` `tracks_split`: every scope is a `proposed` Track.",
+        "`blocked` `dependency_cycle`: the scopes depend on each other in a cycle; the Ledger names the cycle and Intake re-routes the scopes."
+      ]
+    },
+    {
+      "id": "verify",
+      "file": "phases/verify.md",
+      "title": "Verify",
+      "inputs": [
+        "the `shipped` Track rows, their landed changes and live versions",
+        "the Charter targets and test identities"
+      ],
+      "outputs": [
+        "`complete` `verified`: the check passed on the live version.",
+        "`complete` `verification_failed`: the defect is with its owning Track.",
+        "`no-op` `verification_running`: the Worker has not reported yet."
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "run_unclear",
+      "kind": "blocked"
+    },
+    {
+      "id": "ledger_conflict",
+      "kind": "blocked"
+    },
+    {
+      "id": "human_steering_required",
+      "kind": "terminal"
+    },
+    {
+      "id": "run_not_orchestrating",
+      "kind": "terminal"
+    },
+    {
+      "id": "listening",
+      "kind": "checkpoint"
+    }
+  ],
+  "edges": [
+    {
+      "from": "router",
+      "to": "run_unclear",
+      "when": "Read `.orchestrator/` in the home project. The run is the one whose Ledger names this thread as its Orchestrator. Several matching runs with no run named by the event are blocked `run_unclear`. No run means Intake."
+    },
+    {
+      "from": "router",
+      "to": "ledger_conflict",
+      "when": "Evidence is eligible only when it is in scope (this run, its Tracks and its Siblings), fresh (a PR or deploy state read in this turn; a Track line or a sibling message judged by its send time, never by its arrival order), and valid (threads, runs, PRs and commits resolve). Higher authority wins. At the same authority, the newest send time wins; any other conflict is blocked `ledger_conflict`."
+    },
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "Every live Track waits on an open access item that current evidence does not supply"
+    },
+    {
+      "from": "router",
+      "to": "run_unclear",
+      "when": "Several runs match and the event names none"
+    },
+    {
+      "from": "router",
+      "to": "ledger_conflict",
+      "when": "Same-authority evidence conflicts and send time does not resolve it"
+    },
+    {
+      "from": "router",
+      "to": "intake",
+      "when": "No run exists, or the event is a new human request for work"
+    },
+    {
+      "from": "router",
+      "to": "reopen",
+      "when": "The run is `solo` and current evidence shows the work now needs orchestration"
+    },
+    {
+      "from": "router",
+      "to": "run_not_orchestrating",
+      "when": "The run is `solo` or `closed` and the event holds no new request"
+    },
+    {
+      "from": "router",
+      "to": "solo",
+      "when": "The Ledger records a `go_solo` decision not yet carried out"
+    },
+    {
+      "from": "router",
+      "to": "charter",
+      "when": "The run has no Charter, or the event changes a Charter rule"
+    },
+    {
+      "from": "router",
+      "to": "split",
+      "when": "The run has a Charter and no Track rows"
+    },
+    {
+      "from": "router",
+      "to": "spawn",
+      "when": "A Track is `proposed`, or an adopt is pending"
+    },
+    {
+      "from": "router",
+      "to": "listen",
+      "when": "The event is a Track line, a sibling message, a PR event, a Worker result, or a human reply not yet in the Ledger Events"
+    },
+    {
+      "from": "router",
+      "to": "merge",
+      "when": "A Track is `ready` at a recorded commit, or an integration sync, rebase or release is due"
+    },
+    {
+      "from": "router",
+      "to": "ship",
+      "when": "A Track is `landed` and a Charter target still needs its release or deploy"
+    },
+    {
+      "from": "router",
+      "to": "verify",
+      "when": "A Track is `shipped` without verification evidence for that landing"
+    },
+    {
+      "from": "router",
+      "to": "settle",
+      "when": "A Track is `verified`, or the last live Track settled and the go-solo check is due"
+    },
+    {
+      "from": "router",
+      "to": "listening",
+      "when": "Nothing is due"
+    }
+  ]
+}

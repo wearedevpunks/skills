@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "skill": "docs-ingest-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "private-internal",
+      "file": "phases/private-internal.md",
+      "title": "Private/Internal Docs Path",
+      "inputs": [],
+      "outputs": [
+        "source spec or docs-affecting change processed, with its freshness classification",
+        "learning artifacts scanned, written, updated, consolidated, replaced, deleted, marked stale, or intentionally skipped",
+        "flows written or skipped",
+        "concepts written, merged, or recorded as a knowledge no-op",
+        "routed pages, `meta.json` updates and discovery-map entries",
+        "ingest frontmatter/bookkeeping updates",
+        "operations pages updated, and any legacy root `docs/` tree merged or awaiting merge",
+        "public docs handoff, if any",
+        "validation commands run",
+        "outcome: complete, partial with each unfinished item, or no-op with its reason"
+      ]
+    },
+    {
+      "id": "public-docs",
+      "file": "phases/public-docs.md",
+      "title": "Public Docs Path",
+      "inputs": [],
+      "outputs": [
+        "public docs target and audience",
+        "writer artifact bundle used",
+        "fragments presented, confirmed, revised, blocked for guidance, or settled by Autonomous Decision",
+        "beats and shape artifacts written or skipped",
+        "public pages written, merged, or skipped",
+        "routed metadata, sidebar, or index updates",
+        "validation commands run",
+        "no-op reasons or blockers"
+      ]
+    }
+  ],
+  "outcomes": [],
+  "edges": [
+    {
+      "from": "router",
+      "to": "private-internal",
+      "when": "**Private/internal**: a spec, project/wiki page, legacy root `docs/` tree, operator workflow, route metadata, or learning artifact needs ingest and is missing or stale. Branch file: private-internal.md."
+    },
+    {
+      "from": "router",
+      "to": "public-docs",
+      "when": "**Public**: reader-facing public docs are requested or materially affected. Branch file: public-docs.md."
+    }
+  ]
+}

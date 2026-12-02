@@ -11,7 +11,8 @@ brackets or links.
    merges, releases, deploys, verifications, Autonomous Decisions taken.
 3. **Running.** Each live Track and Worker in one line, with the verdict of
    the Liveness read in [Listen](../phases/listen.md) of this turn:
-   `running` (an active run), `waiting on <what>`, or `stalled` (restarted).
+   `running` (an active run), `waiting on <what>`, `stalled` (restarted), or
+   `remote` (a Remote Track's newest relayed line and its send time).
    The Ledger and earlier lines name the state to expect, never the verdict.
 
 The first report of a run also shows the Charter in short form.

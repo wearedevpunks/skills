@@ -9,10 +9,16 @@ nothing.
 
 ### Run
 
-- Run: `<slug>-<yyyy-mm-dd>`
+- Run: `<slug>-<yyyy-mm-dd>`; in the factory, the factory run id
 - Orchestrator: thread link
 - Home project: path
 - State: `open` | `solo` | `closed`
+- Current gate: `<gate>` at `<time>`
+
+Current gate is the `graph.json` gate id of the gate that runs now. Each gate
+writes its id and entry time here before its Bounded Action; its Events line
+closes it. When the newest Events line holds that gate's exit, the run is
+between gates and waits for the next event.
 
 ### Exit Criteria
 
@@ -24,11 +30,38 @@ it when the human changes scope; it is the run's only goal.
 | Track | Thread | Project | Scope | Phase | State | Depends on | PRs and ready commit | Last line |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
+- Depends on: Tracks of this run, or `<sibling-run>/<track>` for a Track of
+  a Sibling Orchestrator. Each sibling dependency is also an agreement in its
+  Siblings row.
+- Thread: for a Remote Track, `run <run>`; every line to and from it goes
+  through the relay.
+
 States, in order: `proposed`, `spawned`, `shaping`, `shaped`, `delivering`,
 `in_review`, `ready`, `gated`, `landed`, `shipped`, `verified`, `settled`.
 Side states: `stalled` (no start, no line, or an ended turn with a step that
 can move), `parked` (human hold),
 `blocked_access`, `superseded`.
+
+### Siblings
+
+| Run | Thread | Overlap | Agreements | Last message |
+| --- | --- | --- | --- | --- |
+
+- Run: the sibling's Ledger Run. Thread: its Orchestrator thread link.
+- Overlap: what both runs touch, by the overlap rule of the skill.
+- Agreements: `A1`, `A2`, … per row, never reused, each with its state
+  `proposed` or `agreed` and its text in this form:
+  `<run>/<track> <merges | deploys <target>> after <run>/<track> <landed | shipped | verified>`.
+  An agreement is `agreed` when both Orchestrators sent the same text. It
+  changes only through a new agreement that both send.
+- Last message: send time, `in` or `out`, kind and one line of the newest
+  line between the two runs. Write it before an `out` line is sent.
+
+**Agreement check.** Merge and Ship run it before a merge or a deploy. An
+`agreed` agreement holds when the named Track is at or past the named state:
+for an own Track by the Tracks table, for a sibling Track by the newest
+`status` line from that sibling, by send time. Work whose agreement does not
+hold waits; all other work moves.
 
 ### Needs You
 

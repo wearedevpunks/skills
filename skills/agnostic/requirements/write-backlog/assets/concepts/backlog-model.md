@@ -11,6 +11,7 @@ Product/Backlog Root
                 └── Task [same V* + blocker relations when derived]
 
 Fog ──lateral provenance/enrichment──> Product Area | Initiative | Epic | Story | Task
+Bug ──lateral, no parent──> triage in its Bug Run
 ```
 
 - Product Area: stable product responsibility.
@@ -19,6 +20,9 @@ Fog ──lateral provenance/enrichment──> Product Area | Initiative | Epic 
 - Story: shippable product outcome within one Epic.
 - Task: derived atomic, owner-ready Story work.
 - Fog: intake, evidence, decision history, and delivery provenance.
+- Bug: one observed defect signal from a Ticket Source, written blindly from
+  the [Bug issue template](../templates/bug-issue.md); its Bug Run's triage
+  judges and places it.
 
 ## Projection Boundaries
 

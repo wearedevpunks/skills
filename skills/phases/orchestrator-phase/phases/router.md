@@ -17,16 +17,17 @@ Load [the Track Ledger contract](../references/ledger.md) and
 
 Inspect, in authority order:
 
-1. the current event: a human message, a Track line, a PR event, or a Worker
-   result;
+1. the current event: a human message, a Track line, a sibling message, a PR
+   event, or a Worker result;
 2. `ledger.md` and `charter.md` of the run, and the PR, CI and deploy state
    they point at;
 3. the latest Ledger Events line;
 4. any suggested route.
 
-Evidence is eligible only when it is in scope (this run and its Tracks), fresh
-(a PR or deploy state read in this turn; a Track line judged by its send time,
-never by its arrival order), and valid (threads, PRs and commits resolve).
+Evidence is eligible only when it is in scope (this run, its Tracks and its
+Siblings), fresh (a PR or deploy state read in this turn; a Track line or a
+sibling message judged by its send time, never by its arrival order), and
+valid (threads, runs, PRs and commits resolve).
 Higher authority wins. At the same authority, the newest send time wins; any
 other conflict is blocked `ledger_conflict`.
 
@@ -46,7 +47,7 @@ Evaluate top to bottom and return the first matching row.
 | 8 | The run has no Charter, or the event changes a Charter rule | [`charter.md`](charter.md) |
 | 9 | The run has a Charter and no Track rows | [`split.md`](split.md) |
 | 10 | A Track is `proposed`, or an adopt is pending | [`spawn.md`](spawn.md) |
-| 11 | The event is a Track line, a PR event, a Worker result, or a human reply not yet in the Ledger Events | [`listen.md`](listen.md) |
+| 11 | The event is a Track line, a sibling message, a PR event, a Worker result, or a human reply not yet in the Ledger Events | [`listen.md`](listen.md) |
 | 12 | A Track is `ready` at a recorded commit, or an integration sync, rebase or release is due | [`merge.md`](merge.md) |
 | 13 | A Track is `landed` and a Charter target still needs its release or deploy | [`ship.md`](ship.md) |
 | 14 | A Track is `shipped` without verification evidence for that landing | [`verify.md`](verify.md) |

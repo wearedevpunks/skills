@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "skill": "delivery-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "closeout",
+      "file": "phases/closeout.md",
+      "title": "Closeout Phase",
+      "inputs": [],
+      "outputs": [
+        "goal",
+        "current phase state",
+        "artifacts touched",
+        "validation",
+        "review",
+        "debugging",
+        "docs ingest",
+        "tracker or PR state, with the PR handover readback and the PR Watch report",
+        "UI Evidence state when user-visible UI changed",
+        "exit: done, blocked, or split into follow-up"
+      ]
+    },
+    {
+      "id": "debug",
+      "file": "phases/debug.md",
+      "title": "Debug Phase",
+      "inputs": [],
+      "outputs": [
+        "runtime evidence",
+        "root cause or narrowed hypothesis",
+        "fix or explicit blocker",
+        "rerun validation",
+        "resulting state and the preserved `pass_report` and `review_run_id`"
+      ]
+    },
+    {
+      "id": "docs-ingest",
+      "file": "phases/docs-ingest.md",
+      "title": "Docs Ingest Phase",
+      "inputs": [],
+      "outputs": [
+        "docs pages, metadata, runbooks, or explicit no-op reason",
+        "validation commands for docs changes",
+        "source spec/change referenced by docs",
+        "any follow-up docs debt"
+      ]
+    },
+    {
+      "id": "human-steering",
+      "file": "phases/human-steering.md",
+      "title": "Human Steering Phase",
+      "inputs": [],
+      "outputs": [
+        "Emit the common Phase Result with pointers to the access record. Write it to the Delivery Handoff file. In every mode, resume routing when the named access is present."
+      ]
+    },
+    {
+      "id": "implement",
+      "file": "phases/implement.md",
+      "title": "Implement Phase",
+      "inputs": [],
+      "outputs": [
+        "implementation notes or equivalent evidence",
+        "files changed and plan tasks completed",
+        "validation commands and results",
+        "UI Evidence links for changed user-visible surfaces, or explicit no-op reason",
+        "remaining blockers or follow-up debt",
+        "exact provider readback for every observed provider-task fact; explicit planning-only non-applicability otherwise",
+        "resulting state: `review_due`, `debug_active`, `focused_validation`, `clean_handoff`, or blocked"
+      ]
+    },
+    {
+      "id": "review",
+      "file": "phases/review.md",
+      "title": "Review Phase",
+      "inputs": [],
+      "outputs": [
+        "Before review, completion is a durable `review_due` handoff plus an invocation context; full delivery consumes it immediately. After `$review-phase` returns, `review_routed` records `pass_report`, `review_run_id`, stable finding ids, `route.primary`, `route.secondary_debt` and the resulting state. Each exit writes its Phase Result to the Delivery Handoff file. Full delivery re-enters routing; other modes stop at their boundary."
+      ]
+    },
+    {
+      "id": "spec",
+      "file": "phases/spec.md",
+      "title": "Spec Phase",
+      "inputs": [],
+      "outputs": [
+        "Verify the retained Architecture/SPEC pair and its exact identities, verified immutable blob URLs and source selectors. Backlog projection must name that spec identity and satisfy the Backlog Projection Complete gate. The retained plan satisfies the Plan Complete gate. Compiler readiness needs no additional approval gate.",
+        "Emit the common Phase Result with pointers to the resulting proof or exact gap. Write it to the Delivery Handoff file. Continue only in Full Delivery; otherwise stop at the requested boundary."
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "human_steering_required",
+      "kind": "terminal"
+    }
+  ],
+  "edges": [
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "Preserve terminal `human_steering_required` until its recorded access is present. New missing-access evidence selects human-steering.md; every other boundary takes an out-of-bounds Autonomous Decision."
+    },
+    {
+      "from": "router",
+      "to": "human-steering",
+      "when": "Preserve terminal `human_steering_required` until its recorded access is present. New missing-access evidence selects human-steering.md; every other boundary takes an out-of-bounds Autonomous Decision."
+    },
+    {
+      "from": "router",
+      "to": "review",
+      "when": "Read `pass_count` from the review-phase `scripts/review.mjs status --goal <goal_dir>` and durable active repair state separately from current evidence freshness. Review due, an active review run, an unrouted Pass Report, or a budget decision selects review.md, the sole delivery review-transition authority. It validates bounds before the pass budget. Resume `debug_active` through debug.md, `repair_active` through implement.md, and debt capture through review.md. Route legacy `focused_validation` to its recorded implementation/debugging owner and `clean_handoff` to remaining docs or closeout after checking proof. Reuse recorded run IDs and debt keys; a resume cannot consume them twice."
+    },
+    {
+      "from": "router",
+      "to": "debug",
+      "when": "Read `pass_count` from the review-phase `scripts/review.mjs status --goal <goal_dir>` and durable active repair state separately from current evidence freshness. Review due, an active review run, an unrouted Pass Report, or a budget decision selects review.md, the sole delivery review-transition authority. It validates bounds before the pass budget. Resume `debug_active` through debug.md, `repair_active` through implement.md, and debt capture through review.md. Route legacy `focused_validation` to its recorded implementation/debugging owner and `clean_handoff` to remaining docs or closeout after checking proof. Reuse recorded run IDs and debt keys; a resume cannot consume them twice."
+    },
+    {
+      "from": "router",
+      "to": "implement",
+      "when": "Read `pass_count` from the review-phase `scripts/review.mjs status --goal <goal_dir>` and durable active repair state separately from current evidence freshness. Review due, an active review run, an unrouted Pass Report, or a budget decision selects review.md, the sole delivery review-transition authority. It validates bounds before the pass budget. Resume `debug_active` through debug.md, `repair_active` through implement.md, and debt capture through review.md. Route legacy `focused_validation` to its recorded implementation/debugging owner and `clean_handoff` to remaining docs or closeout after checking proof. Reuse recorded run IDs and debt keys; a resume cannot consume them twice."
+    },
+    {
+      "from": "router",
+      "to": "spec",
+      "when": "Before planning, require the pair's agent-ready `SPEC.md` with verified remote retention and its current Write Backlog result through the Backlog Projection Complete gate. Missing, stale or contradictory required proof selects spec.md, which routes the exact gap to Requirements Phase before planning; Requirements Phase owns every artifact up to the retained plan. Valid current proof proceeds without a new approval gate; optional Finder context is passed only when supplied, never manufactured."
+    },
+    {
+      "from": "router",
+      "to": "spec",
+      "when": "Require the retained execution plan through the Plan Complete gate. A missing or stale plan selects spec.md, which routes it to Requirements Phase; delivery creates no plan. Incomplete plan work or invalidated implementation evidence selects implement.md."
+    },
+    {
+      "from": "router",
+      "to": "implement",
+      "when": "Require the retained execution plan through the Plan Complete gate. A missing or stale plan selects spec.md, which routes it to Requirements Phase; delivery creates no plan. Incomplete plan work or invalidated implementation evidence selects implement.md."
+    },
+    {
+      "from": "router",
+      "to": "review",
+      "when": "Every completed implementation selects review.md until a valid Pass Report covers this delivery. No delivery reaches docs ingest or closeout without one. `review-phase` runs every Code Review; phases and workers reach Code Review only through it. Accepted repair follows that same transition authority's Focused Repair Validation and risk-triggered second-pass rules. Passing ordinary focused checks proceed without automatically reopening Code Review."
+    },
+    {
+      "from": "router",
+      "to": "docs-ingest",
+      "when": "Remaining docs-affecting work selects docs-ingest.md, otherwise closeout.md. A fresh completed closeout needs no repeated mutation. An open delivery PR keeps closeout active until its PR Watch reports for the current head."
+    },
+    {
+      "from": "router",
+      "to": "closeout",
+      "when": "Remaining docs-affecting work selects docs-ingest.md, otherwise closeout.md. A fresh completed closeout needs no repeated mutation. An open delivery PR keeps closeout active until its PR Watch reports for the current head."
+    }
+  ]
+}

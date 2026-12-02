@@ -59,7 +59,7 @@ mutation CreateBacklogProject($ownerId: ID!, $repositoryId: ID!, $title: String!
 
 Configured Project fields may include:
 
-- `Kind`: Project custom single-select field named `Kind` with values `fog`, `grilling`, `research`, `prototype`, `epic`, `story`
+- `Kind`: Project custom single-select field named `Kind` with values `fog`, `grilling`, `research`, `prototype`, `epic`, `story`, `bug`
 - `Capability module`: Project custom single-select field with one option per durable product capability
 - `Epic`: text, storing the epic issue number/title for story rows
 
@@ -81,6 +81,7 @@ Allowed values:
 - `prototype`
 - `epic`
 - `story`
+- `bug`
 
 Prefer the configured Project field when it exists. Issue types are organization-level and may instead be the workspace's chosen adapter representation. No particular field is required across providers.
 
@@ -150,6 +151,17 @@ After creation, set Project fields:
 
 - `Kind = fog`
 - `Capability module` empty
+
+## Create a bug issue
+
+Use a root-level issue for each Bug. Its body is the [Bug issue template](../templates/bug-issue.md). Add it to the Project V2 at creation time. Do not assign it a parent, milestone, or blocker.
+
+After creation, set Project fields:
+
+- `Kind = bug`
+- `Capability module` empty
+
+Without a configured `Kind` field, the classification fallback order applies: an organization Issue Type named `Bug` exactly preserves the concept; set it with `issueTypeId` on `createIssue`.
 
 ## Create grilling, research, or prototype issues
 

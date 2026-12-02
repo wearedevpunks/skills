@@ -1,0 +1,75 @@
+[
+  {
+    "id": "run-del-deps",
+    "state": "working",
+    "owner": {
+      "_tag": "developer",
+      "developerId": "dev-ana"
+    },
+    "attempt": 1,
+    "pullRequests": [
+      {
+        "repository": "acme/shop",
+        "number": 91,
+        "url": "https://github.com/acme/shop/pull/91",
+        "state": "open",
+        "checks": [
+          {
+            "name": "ci",
+            "status": "failed"
+          }
+        ],
+        "extendedFootprint": false
+      }
+    ],
+    "deploys": [],
+    "needsYou": [],
+    "links": {
+      "panel": "http://localhost:3470/runs/run-del-deps",
+      "t3": "http://localhost:3470/runs/run-del-deps/t3"
+    },
+    "vm": {
+      "id": "vm-run-del-deps",
+      "status": "running",
+      "thread": "thread-1"
+    },
+    "createdAt": "2026-11-30T09:00:00.000Z",
+    "origin": {
+      "_tag": "delivery",
+      "requester": "dev-ana",
+      "target": "main",
+      "requirements": {
+        "plan": {
+          "url": "https://github.com/acme/shop/blob/d1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0/docs/specs/upgrade-the-test-runner-in-every-workspace/plan.md",
+          "commit": "d1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"
+        },
+        "spec": {
+          "url": "https://github.com/acme/shop/blob/d1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0/docs/specs/upgrade-the-test-runner-in-every-workspace/spec.md",
+          "commit": "d1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"
+        },
+        "architecture": {
+          "url": "https://github.com/acme/shop/blob/d1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0/docs/specs/upgrade-the-test-runner-in-every-workspace/architecture.md",
+          "commit": "d1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"
+        },
+        "repositories": [
+          {
+            "repository": "acme/shop",
+            "branches": [
+              "main"
+            ]
+          }
+        ],
+        "startBranch": "main"
+      }
+    },
+    "goal": "Upgrade the test runner in every workspace",
+    "footprint": {
+      "surfaces": [
+        "packages/tooling/config"
+      ],
+      "domains": [],
+      "contracts": [],
+      "deployTargets": []
+    }
+  }
+]

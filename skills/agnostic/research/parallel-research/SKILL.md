@@ -1,6 +1,6 @@
 ---
 name: parallel-research
-description: Coordinate aggressive parallel subagent fan-out for readonly work and persist one consolidated research report. Use when Codex is researching, auditing, updating docs, investigating multiple hypotheses, or exploring unrelated code paths without writing code. Do not use for code-writing tasks, tightly coupled edits, or work that is faster to finish locally on the critical path.
+description: Coordinate aggressive parallel subagent fan-out for readonly work and persist one consolidated research report. Use when Codex is researching, auditing, updating docs, investigating multiple hypotheses, or exploring unrelated code paths without writing code. Use blind mode when current code behavior must stay free of a ticket. Do not use for code-writing tasks, tightly coupled edits, or work that is faster to finish locally on the critical path.
 ---
 
 # Parallel Research
@@ -21,6 +21,9 @@ Use this skill only for readonly workflows. Goal: widen coverage fast, keep prom
    Research lanes remain readonly. Only the coordinator or one designated
    consolidator may write the report after synthesis. Finder child resolution
    uses this same mandatory durable mode.
+6. Blind mode: when the caller asks for it, or the facts must stay free of the
+   wanted change, read [BLIND-MODE.md](BLIND-MODE.md) before writing any
+   question and follow its steps for the whole run.
 
 ## Split Cleanly
 

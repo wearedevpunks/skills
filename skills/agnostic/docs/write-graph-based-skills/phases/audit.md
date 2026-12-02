@@ -16,10 +16,12 @@ Select when every earlier authoring phase has fresh completion evidence and term
   is reachable, durable, authority-gated, and distinct from planned human checkpoints.
 - Run the no-op test: delete instructions whose removal does not change behavior relative to the model default.
 - Run the available skill validator and record its result.
+- Run [`graph-json.mjs`](../references/authoring-contract.md#graphjson) `generate <target-skill>`, then `check <target-skill>`, and record the check result.
 
 ## Checkable Completion State
 
 - Obligations, terminal accounting, cold resume, routes, pointers, and durable handoffs pass.
+- `graph-json.mjs check <target-skill>` exits 0.
 - Transition meanings have one source of truth.
 - The no-op test leaves only instructions that change behavior relative to the model default.
 - The available validator passes.

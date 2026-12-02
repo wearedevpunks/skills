@@ -11,6 +11,8 @@ recorded commit, or an integration sync, rebase or release is due.
 - the Charter: review gate per repository, merge style, Integration branch,
   Human Gates
 - the live PR state, checks and review results
+- the Siblings rows with their agreements, and
+  [the Host binding](../references/hosts.md) Relay Envelope
 
 ## Actor-Like Gate Boundary
 
@@ -24,11 +26,16 @@ the owning Track and keeps every merge.
    moved head waits for a new "ready".
 2. **Review gate.** The repository's checks and its PR review mechanism, as
    the Charter names them, are clean on that commit.
-3. **Gate.** A new functional PR without a recorded approval becomes a
+3. **Agreements.** Run the Ledger's agreement check for the Track. A merge
+   whose agreement does not hold waits: send the sibling one `status` line
+   that names what waits, and exit `waiting_agreement`.
+4. **Gate.** A new functional PR without a recorded approval becomes a
    Needs-you item and waits. A fix, test, tooling, sync or repair PR merges
    now.
-4. **Merge.** Squash, pinned to the reported commit. Mark the Track `landed`.
-5. **Integration branch.**
+5. **Merge.** Squash, pinned to the reported commit. Mark the Track `landed`,
+   then send a `status` line to each sibling whose agreement or dependency
+   names the Track.
+6. **Integration branch.**
    - Keep it current with the default branch by squash sync or rebase;
      record the synced range in the Ledger.
    - After a rebase, tell each Track with a branch on it to rebase onto the
@@ -43,10 +50,12 @@ the owning Track and keeps every merge.
 
 - Merge style is squash; never a merge commit.
 - Only the reported commit merges.
+- No merge before its agreements hold.
 
 ## Completion Evidence
 
-- the merge commit per landed Track, or the Needs-you id that holds it
+- the merge commit per landed Track, or the Needs-you id or agreement that
+  holds it
 - the synced range or rebase head for each Integration branch change
 
 ## Declared Exits
@@ -54,12 +63,13 @@ the owning Track and keeps every merge.
 - `complete` `merged`: the PR landed at the reported commit.
 - `checkpoint` `gated`: a Needs-you item holds the merge.
 - `no-op` `waiting_ready`: checks pending, review open, or head moved.
+- `no-op` `waiting_agreement`: an agreement with a sibling holds the merge.
 - `blocked` `merge_conflict`: the owning Track resolves the conflict and
   reports a new ready commit.
 
 ## Durable Handoff
 
-Write the Track rows, Needs-you items and one Events line through
+Write the Track rows, Siblings rows, Needs-you items and one Events line through
 [the Track Ledger contract](../references/ledger.md).
 
 ## Stop Or Router Re-entry

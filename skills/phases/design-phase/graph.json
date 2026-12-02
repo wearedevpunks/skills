@@ -1,0 +1,364 @@
+{
+  "schemaVersion": 1,
+  "skill": "design-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "backlog",
+      "file": "phases/backlog.md",
+      "title": "Backlog",
+      "inputs": [
+        "the promote commit SHA and the approved artifact contracts",
+        "the Artifact Index with durable asset links or recorded upload blockers",
+        "the resolved spec folder's `SPEC.md`, its readiness, and its verified stable blob URL",
+        "the accepted delivery items of that specification"
+      ],
+      "outputs": [
+        "`complete` `backlog_linked`: existing backlog identities link the promote commit and artifacts; next route `delivery-handoff`.",
+        "`complete` `requirements_phase_return`: the scope needs new Stories or Tasks, or the specification prerequisite is missing; the design evidence is retained for Requirements Phase.",
+        "`blocked` `attachment_blocked`: an attachment cannot become durable and no fallback applies; the record names the asset and the blocker.",
+        "`human_steering_required`: the evidence contradicts the retained specification; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "brand",
+      "file": "phases/brand.md",
+      "title": "Brand",
+      "inputs": [
+        "the Design Target section, accepted constraints, and intake brand evidence",
+        "presented boards and the user's reply, when present",
+        "the image generation reference"
+      ],
+      "outputs": [
+        "`checkpoint` `brand_acceptance_required`: boards are presented with durable links or recorded upload blockers.",
+        "`complete` `brand_kit_accepted`: the accepted boards are the Brand Kit.",
+        "`blocked` `image_generation_unavailable` or `image_generation_pending`: as the image generation reference defines.",
+        "`human_steering_required`: the user's direction conflicts with accepted constraints; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "compose",
+      "file": "phases/compose.md",
+      "title": "Compose",
+      "inputs": [
+        "the Design Target section: surface, scope units with routes, and any surface the user named",
+        "DESIGN.md, accepted constraints, and the Brand Kit",
+        "presented Compositions and the user's reply, when present",
+        "the image generation reference, the shadcn-Primitive Directive, and the copy lens"
+      ],
+      "outputs": [
+        "`checkpoint` `composition_acceptance_required`: images are presented with durable links or recorded upload blockers.",
+        "`complete` `compositions_accepted`: every scope unit has accepted Compositions.",
+        "`blocked` `image_generation_unavailable` or `image_generation_pending`: as the image generation reference defines.",
+        "`human_steering_required`: the user's direction conflicts with DESIGN.md or accepted constraints; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "delivery-handoff",
+      "file": "phases/delivery-handoff.md",
+      "title": "Delivery Handoff",
+      "inputs": [
+        "the promote commit SHA and its Design-Owned UI Code file list",
+        "backlog identities and URLs",
+        "approved artifact contracts and durable asset links",
+        "the Design Target section: surfaces and scope units",
+        "accepted constraints and acceptance checks"
+      ],
+      "outputs": [
+        "`complete` `delivery_brief_ready`: the brief is presented; the next action is the user's explicit invocation of `$delivery-phase`.",
+        "`blocked` `delivery_brief_input_missing`: a brief field has no fresh source; the record names it.",
+        "`human_steering_required`: the brief would contradict the backlog or the specification; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "design-system",
+      "file": "phases/design-system.md",
+      "title": "Design System",
+      "inputs": [
+        "the Brand Kit, or the fresh brand artifacts intake recorded",
+        "the Design Target section: surface, target app root, `components.json` state, theme files, existing DESIGN.md",
+        "accepted constraints",
+        "the DESIGN.md template"
+      ],
+      "outputs": [
+        "`complete` `design_system_applied`: every step 4 check passes and the result is shown.",
+        "`blocked` `design_system_check_failed`: a step 4 check still fails after fixes; the record names the check, the evidence, and the attempted fixes.",
+        "`human_steering_required`: applying the DESIGN.md would overwrite design decisions outside the accepted scope; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "grill",
+      "file": "phases/grill.md",
+      "title": "Grill",
+      "inputs": [
+        "the Design Target section and intake evidence summary",
+        "existing requirements-grill status and log artifacts for this target, when present"
+      ],
+      "outputs": [
+        "`complete` `constraints_accepted`: every scope unit has accepted constraints.",
+        "`blocked` `constraints_open`: an open conflict blocks brand or composition work; the record names it and its owner.",
+        "`human_steering_required`: the grill surfaced a change to accepted requirements; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "intake",
+      "file": "phases/intake.md",
+      "title": "Intake",
+      "inputs": [
+        "the user's request and any named surface, route, or scope",
+        "routes, pages, flows, and the target app root",
+        "`components.json`, DESIGN.md, theme CSS or tokens, global styles, and reusable component files",
+        "brand artifacts: logos, brand guides, palettes, type, earlier Brand Kit boards",
+        "screenshots (present or cheap to capture) and Figma or other design inputs when supplied or connector-accessible",
+        "content sources, copy constraints, brand constraints, and known design decisions",
+        "`.devpunks/settings.json` only when provider or asset evidence matters"
+      ],
+      "outputs": [
+        "`complete` `intake_complete`: confidence is `high` or `medium`; every field above is recorded.",
+        "`blocked` `intake_low_confidence`: one concrete question or screenshot request is recorded and shown to the user.",
+        "`human_steering_required`: the request needs work beyond the accepted goal (for example, a target app that does not exist); the record names the decision needed."
+      ]
+    },
+    {
+      "id": "motion-plan",
+      "file": "phases/motion-plan.md",
+      "title": "Motion Plan",
+      "inputs": [
+        "the scope unit, its route, and its recorded content sources",
+        "the target route's current code",
+        "in composition mode `images`, the accepted Compositions and their Artifact Index rows",
+        "DESIGN.md motion tokens, its Do's and Don'ts, and accepted constraints",
+        "any motion direction the user gave, quoted from a reply or Verdict",
+        "the handoff's Motion Plan section"
+      ],
+      "outputs": [
+        "`complete` `motion_plan_decided`: every entry of every scope unit's Motion Plan is decided.",
+        "`blocked` `motion_plan_input_missing`: an accepted Composition image or the route code cannot be read; the record names it.",
+        "`human_steering_required`: the user's motion direction conflicts with DESIGN.md or accepted constraints; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "promote",
+      "file": "phases/promote.md",
+      "title": "Promote",
+      "inputs": [
+        "the kept variant: round, id, route, build identity, quality results, and \"Decisions for you\" with any the user closed",
+        "the Design Target section, DESIGN.md, accepted constraints, Compositions when present, and the Motion Plan",
+        "the design handoff contract for the approved artifact contract fields"
+      ],
+      "outputs": [
+        "`complete` `promoted`: the commit and the contract exist.",
+        "`blocked` `promote_check_failed`: a step 1 or step 6 check still fails after fixes; the record names it.",
+        "`human_steering_required`: a \"Decision for you\" is open; the record lists each decision, its recommendation, and the reply needed."
+      ]
+    },
+    {
+      "id": "quality-gate",
+      "file": "phases/quality-gate.md",
+      "title": "Quality Gate",
+      "inputs": [
+        "the open round record: variant ids, `?variant=` URLs, build identities",
+        "Motion Plan entries in state `built` for this round",
+        "DESIGN.md and accepted constraints",
+        "the copy lens"
+      ],
+      "outputs": [
+        "`complete` `round_passed`: every variant passes; next route `verdict`.",
+        "`complete` `variants_failed`: one or more variants fail; next route `variant-round` for repair in the same round.",
+        "`blocked` `quality_check_unavailable`: a check cannot run (for example, the dev server does not start); the record names the check and the evidence.",
+        "`human_steering_required`: a check result requires a decision outside the accepted constraints; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "variant-round",
+      "file": "phases/variant-round.md",
+      "title": "Variant Round",
+      "inputs": [
+        "the Design Target section: surface, scope unit, real route, working branch, existing-UI intent",
+        "DESIGN.md, accepted constraints, and, in composition mode `images`, the accepted Compositions",
+        "Motion Plan entries in state `accepted`",
+        "the handoff's Round State: round counter, open round, last Verdict, and quality failures",
+        "the visual change request or Verdict that made this round due"
+      ],
+      "outputs": [
+        "`complete` `round_built`: every variant of the open round is built and passes step 5.",
+        "`blocked` `round_build_failed`: a variant cannot build or render; the record names the variant, the error, and the attempted fixes.",
+        "`human_steering_required`: a repair cannot make a failing check pass; the record names the variant, the check, and the decision needed (drop the variant, narrow the round, or change constraints)."
+      ]
+    },
+    {
+      "id": "verdict",
+      "file": "phases/verdict.md",
+      "title": "Verdict",
+      "inputs": [
+        "the open round record: variants, axes, `?variant=` URLs, screenshot links at both widths",
+        "quality results and each variant's open \"Decisions for you\"",
+        "the user's reply, when present"
+      ],
+      "outputs": [
+        "`checkpoint` `verdict_required`: the round is presented.",
+        "`complete` `riff`: next route `variant-round`, which starts a new round around the named variant.",
+        "`complete` `combine`: next route `variant-round`, which starts a new round joining the named parts.",
+        "`complete` `keep`: next route `promote` for the one kept variant.",
+        "`complete` `reject`: the round closes with its reason; next route is router re-derivation under its Re-entry Rule.",
+        "`human_steering_required`: the reply asks for work beyond the accepted scope; the record names the decision needed."
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "design_state_conflict",
+      "kind": "blocked"
+    },
+    {
+      "id": "human_steering_required",
+      "kind": "terminal"
+    },
+    {
+      "id": "design_target_unclear",
+      "kind": "blocked"
+    },
+    {
+      "id": "brand_acceptance_required",
+      "kind": "checkpoint"
+    },
+    {
+      "id": "composition_acceptance_required",
+      "kind": "checkpoint"
+    },
+    {
+      "id": "verdict_required",
+      "kind": "checkpoint"
+    },
+    {
+      "id": "requirements_phase_return",
+      "kind": "terminal"
+    },
+    {
+      "id": "design_complete",
+      "kind": "terminal"
+    }
+  ],
+  "edges": [
+    {
+      "from": "router",
+      "to": "design_state_conflict",
+      "when": "Evidence is eligible only when it is in scope (the resolved spec folder and its scope units), fresh under the staleness rules, and valid (files exist, durable links resolve, commits are reachable). Higher authority wins. At the same authority, prefer the most advanced state whose complete predecessor evidence is valid; any other same-authority conflict is blocked `design_state_conflict`."
+    },
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "Durable `human_steering_required` with a recorded decision that current user direction does not resolve"
+    },
+    {
+      "from": "router",
+      "to": "design_target_unclear",
+      "when": "Design goal, target surface, or spec folder unresolved, or several design handoffs match the request"
+    },
+    {
+      "from": "router",
+      "to": "design_state_conflict",
+      "when": "Same-authority admissible evidence conflicts and no tie-break above resolves it"
+    },
+    {
+      "from": "router",
+      "to": "brand_acceptance_required",
+      "when": "A brand, compose, or verdict checkpoint is pending with fresh inputs, and current evidence holds no reply to it"
+    },
+    {
+      "from": "router",
+      "to": "composition_acceptance_required",
+      "when": "A brand, compose, or verdict checkpoint is pending with fresh inputs, and current evidence holds no reply to it"
+    },
+    {
+      "from": "router",
+      "to": "verdict_required",
+      "when": "A brand, compose, or verdict checkpoint is pending with fresh inputs, and current evidence holds no reply to it"
+    },
+    {
+      "from": "router",
+      "to": "brand",
+      "when": "Current evidence holds the user's reply to a pending checkpoint"
+    },
+    {
+      "from": "router",
+      "to": "compose",
+      "when": "Current evidence holds the user's reply to a pending checkpoint"
+    },
+    {
+      "from": "router",
+      "to": "verdict",
+      "when": "Current evidence holds the user's reply to a pending checkpoint"
+    },
+    {
+      "from": "router",
+      "to": "intake",
+      "when": "Intake evidence is missing, low-confidence, or stale"
+    },
+    {
+      "from": "router",
+      "to": "grill",
+      "when": "Accepted constraints are missing or conflict with evidence"
+    },
+    {
+      "from": "router",
+      "to": "brand",
+      "when": "No fresh accepted Brand Kit and no fresh brand artifacts recorded by intake"
+    },
+    {
+      "from": "router",
+      "to": "design-system",
+      "when": "DESIGN.md or the applied theme is missing or stale"
+    },
+    {
+      "from": "router",
+      "to": "compose",
+      "when": "Composition mode is `images` and a scope unit lacks fresh accepted Compositions"
+    },
+    {
+      "from": "router",
+      "to": "motion-plan",
+      "when": "A scope unit lacks a fresh Motion Plan with every entry decided"
+    },
+    {
+      "from": "router",
+      "to": "variant-round",
+      "when": "The open round has an unbuilt or failing variant, or is stale; or no round is open and none exists yet, the last Verdict is `riff`, `combine`, or `reject`, or a fresh visual change request makes a new round due"
+    },
+    {
+      "from": "router",
+      "to": "quality-gate",
+      "when": "The open round is fully built and a variant lacks a quality result for its current build"
+    },
+    {
+      "from": "router",
+      "to": "verdict",
+      "when": "Every variant of the open round has a passing latest quality result and the round has no Verdict"
+    },
+    {
+      "from": "router",
+      "to": "promote",
+      "when": "A `keep` Verdict is recorded and no promote commit exists for that variant"
+    },
+    {
+      "from": "router",
+      "to": "backlog",
+      "when": "A fresh promote commit and approved artifact contract exist, and no fresh backlog outcome is recorded for that commit"
+    },
+    {
+      "from": "router",
+      "to": "requirements_phase_return",
+      "when": "The latest fresh backlog outcome for the promote commit is `requirements_phase_return`"
+    },
+    {
+      "from": "router",
+      "to": "delivery-handoff",
+      "when": "Backlog identities link the promote commit and the delivery brief is missing or stale"
+    },
+    {
+      "from": "router",
+      "to": "design_complete",
+      "when": "A fresh delivery brief is recorded"
+    }
+  ]
+}

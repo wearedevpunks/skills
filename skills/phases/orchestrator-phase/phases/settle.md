@@ -9,6 +9,8 @@ last live Track settled and the go-solo check is due.
 
 - the `verified` Track rows and the run's exit criteria
 - the remaining routed scopes, if any
+- the Siblings rows and [the Host binding](../references/hosts.md) Relay
+  Envelope
 
 ## Actor-Like Gate Boundary
 
@@ -19,12 +21,14 @@ Track, and closing the run.
 
 1. **Close Tracks.** For each `verified` Track: confirm its worktrees and
    task-started resources are cleaned up, settle its thread through the
-   host, and mark it `settled`.
+   host, and mark it `settled`. A Remote Track settles as its own Factory
+   Run: mark it `settled` after its relayed `done` line.
 2. **Go-solo check.** When no live Track remains and work is still open,
    weigh it as Intake does. Remaining work of one scope, or of small size,
    records a `go_solo` decision.
 3. **Close the run.** When every exit criterion holds and no work remains,
-   mark the run `closed` and send the final report.
+   mark the run `closed`, send each sibling a `status` line that the run
+   closed, and send the final report.
 
 ## Invariants
 

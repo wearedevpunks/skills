@@ -17,6 +17,7 @@ policy and mutation authority remain in Write Backlog.
 | Story | child Issue labeled `Kind/story` | `parentId` is its Epic |
 | Task | child Issue labeled `Kind/task` | `parentId` is its Story |
 | Fog | lateral Issue labeled `Kind/fog` | provenance, never a hierarchy parent |
+| Bug | lateral Issue labeled `Kind/bug` | no parent and no milestone; Product Area Project only when the Ticket Source names it |
 
 The Root is the only native Initiative. Each Product Area has one Root
 Initiative membership. Initiative, Epic, Story, and Task Issues share the
@@ -57,9 +58,10 @@ and future `V*` context into supported Initiative fields and description.
 
 Use the configured issue label group for exact labels including
 `Kind/initiative`, `Kind/epic`, `Kind/story`, `Kind/task`, `Kind/fog`,
-`Kind/grilling`, `Kind/research`, and `Kind/prototype`. Entity type already
-distinguishes the Root and Product Area Project. Missing, overlapping, or
-non-exclusive Kind labels return setup guidance and zero writes. Ordinary
+`Kind/grilling`, `Kind/research`, `Kind/prototype`, and `Kind/bug`. Entity
+type already distinguishes the Root and Product Area Project. Missing,
+overlapping, or non-exclusive Kind labels return setup guidance and zero
+writes. Ordinary
 projection reuses configured label IDs; initialization may provision labels
 only after a structural preview.
 

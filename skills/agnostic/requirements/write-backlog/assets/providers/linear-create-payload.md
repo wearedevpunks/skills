@@ -86,6 +86,7 @@ Only when explicitly configured to use a `Kind` label group, use one matching la
 - `Kind/prototype`
 - `Kind/epic`
 - `Kind/story`
+- `Kind/bug`
 
 Linear label groups allow only one label from the group per issue. Do not use workflow state as classification. Do not create a label group by default.
 
@@ -107,6 +108,7 @@ If workspace policy permits none of these, fail preflight. Do not create labels 
 - prototype -> capability-module-scoped issue with `Kind/prototype`
 - epic -> top-level issue with `Kind/epic`
 - story -> child issue created with `parentId` and `Kind/story`
+- bug -> root-level issue with `Kind/bug` and the [Bug issue template](../templates/bug-issue.md) body; no parent or milestone
 
 `grilling`, `research`, and `prototype` closure notes record the answer or verdict, evidence, observations, open decisions, and resolution pointer for Wayfinder. They do not authorize delivery.
 

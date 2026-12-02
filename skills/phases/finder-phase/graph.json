@@ -1,0 +1,124 @@
+{
+  "schemaVersion": 1,
+  "skill": "finder-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "ensure-fog",
+      "file": "phases/ensure-fog.md",
+      "title": "Ensure Fog Gate",
+      "inputs": [],
+      "outputs": [
+        "`fog_ready` -> router re-entry.",
+        "`human_steering_required` -> human-steering.",
+        "`blocked` -> stop with missing evidence."
+      ]
+    },
+    {
+      "id": "grilling",
+      "file": "phases/grilling.md",
+      "title": "Generic Grilling Gate",
+      "inputs": [],
+      "outputs": [
+        "`support_required` -> router re-entry.",
+        "`projection_requested` -> reconciliation through router re-entry.",
+        "`bounded_result_ready` -> bounded return through router re-entry.",
+        "`human_steering_required` -> human-steering.",
+        "`blocked` -> stop with missing evidence."
+      ]
+    },
+    {
+      "id": "human-steering",
+      "file": "phases/human-steering.md",
+      "title": "Human Steering Gate",
+      "inputs": [],
+      "outputs": [
+        "`human_steering_required` -> terminal non-success state.",
+        "`decision_resolved` -> router re-entry with the resolving user direction."
+      ]
+    },
+    {
+      "id": "prototype",
+      "file": "phases/prototype.md",
+      "title": "Prototype Support Gate",
+      "inputs": [],
+      "outputs": [
+        "`support_resolved` -> router re-entry.",
+        "`human_steering_required` -> human-steering.",
+        "`blocked` -> stop with missing retained evidence."
+      ]
+    },
+    {
+      "id": "reconcile",
+      "file": "phases/reconcile.md",
+      "title": "Optional Projection Reconciliation Gate",
+      "inputs": [],
+      "outputs": [
+        "`projection_reconciled` -> router re-entry.",
+        "`projection_unresolved` -> bounded return through router re-entry.",
+        "`approval_required` -> persist checkpoint and stop.",
+        "`human_steering_required` -> human-steering.",
+        "`blocked` -> stop with missing required readback."
+      ]
+    },
+    {
+      "id": "research",
+      "file": "phases/research.md",
+      "title": "Research Support Gate",
+      "inputs": [],
+      "outputs": [
+        "`support_resolved` -> router re-entry.",
+        "`human_steering_required` -> human-steering.",
+        "`blocked` -> stop with missing retained evidence."
+      ]
+    },
+    {
+      "id": "return-target",
+      "file": "phases/return-target.md",
+      "title": "Bounded Return Gate",
+      "inputs": [],
+      "outputs": [
+        "`bounded_result_returned` -> invoking human wrapper.",
+        "`blocked` -> router re-entry when required evidence is incomplete."
+      ]
+    }
+  ],
+  "outcomes": [],
+  "edges": [
+    {
+      "from": "router",
+      "to": "human-steering",
+      "when": "Unsupported intake lens, explicit steering state, ambiguous Fog identity, conflicting immutable-lens evidence, duplicate child identity, ambiguous child choice, unsupported support kind, or projection above the wrapper ceiling -> human-steering."
+    },
+    {
+      "from": "router",
+      "to": "ensure-fog",
+      "when": "No exact Fog readback -> ensure-fog."
+    },
+    {
+      "from": "router",
+      "to": "research",
+      "when": "One unresolved Research child -> research."
+    },
+    {
+      "from": "router",
+      "to": "prototype",
+      "when": "One unresolved Prototype child -> prototype."
+    },
+    {
+      "from": "router",
+      "to": "reconcile",
+      "when": "Accepted optional projection intent lacks final readback -> reconcile."
+    },
+    {
+      "from": "router",
+      "to": "return-target",
+      "when": "The wrapper's bounded result is ready -> return-target."
+    },
+    {
+      "from": "router",
+      "to": "grilling",
+      "when": "Otherwise -> grilling."
+    }
+  ]
+}

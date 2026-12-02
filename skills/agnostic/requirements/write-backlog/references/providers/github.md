@@ -17,6 +17,7 @@ hierarchy policy and mutation authority remain in Write Backlog.
 | Story and Task iteration | same repository milestone named `V*` |
 | Task precedence | native `addBlockedBy` relation |
 | Fog | lateral provenance and immutable source links |
+| Bug | Issue added to the Project with `Kind = Bug`; no parent and no milestone |
 
 Issues, recursive parent/sub-issue relations, repository milestones, native
 blocker relations, semantic fields, and product-owner views must all be
@@ -48,7 +49,7 @@ Read every configured option by stable node ID:
 - **Product Area**: one option ID per durable Product Area identity
 - **Initiative**: one option ID per durable Initiative identity, with its
   Product Area identity in the canonical Project README map
-- **Kind**: Epic, Story, Task, Fog, Grilling, Research, or Prototype
+- **Kind**: Epic, Story, Task, Fog, Grilling, Research, Prototype, or Bug
 
 Record durable wiki identities in option descriptions when the API supports
 them and in the Project README identity map otherwise. Ordinary writes reuse
@@ -99,9 +100,12 @@ Write the validated delta parent-first:
    `updateProjectV2ItemFieldValue`.
 4. Add each validated Task prerequisite with `addBlockedBy`.
 
-Fog stays outside the parent chain. Every enriched or produced Issue records
-its Fog backlink when one exists, durable wiki identity, applicable `OUT-###`
-traceability, and immutable specification source.
+Fog and Bug stay outside the parent chain. A destination without a `Kind = Bug`
+option uses the classification fallback order of
+[the payload asset](../../assets/providers/github-projects-create-payload.md).
+Every enriched or produced Issue records its Fog backlink when one exists,
+durable wiki identity, applicable `OUT-###` traceability, and immutable
+specification source.
 
 ## Exact Readback and Recovery
 

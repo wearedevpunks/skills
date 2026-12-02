@@ -1,0 +1,111 @@
+[
+  {
+    "id": "run-del-search",
+    "state": "working",
+    "owner": {
+      "_tag": "developer",
+      "developerId": "dev-ana"
+    },
+    "attempt": 1,
+    "pullRequests": [],
+    "deploys": [],
+    "needsYou": [],
+    "links": {
+      "panel": "http://localhost:3470/runs/run-del-search",
+      "t3": "http://localhost:3470/runs/run-del-search/t3"
+    },
+    "vm": {
+      "id": "vm-run-del-search",
+      "status": "running",
+      "thread": "thread-1"
+    },
+    "createdAt": "2026-11-30T09:00:00.000Z",
+    "origin": {
+      "_tag": "delivery",
+      "requester": "dev-ana",
+      "target": "main",
+      "requirements": {
+        "plan": {
+          "url": "https://github.com/acme/shop/blob/b1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0/docs/specs/add-fuzzy-search-to-the-catalog/plan.md",
+          "commit": "b1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"
+        },
+        "spec": {
+          "url": "https://github.com/acme/shop/blob/b1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0/docs/specs/add-fuzzy-search-to-the-catalog/spec.md",
+          "commit": "b1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"
+        },
+        "architecture": {
+          "url": "https://github.com/acme/shop/blob/b1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0/docs/specs/add-fuzzy-search-to-the-catalog/architecture.md",
+          "commit": "b1b2c3d4e5f6a7b8c9d0a1b2c3d4e5f6a7b8c9d0"
+        },
+        "repositories": [
+          {
+            "repository": "acme/shop",
+            "branches": [
+              "main"
+            ]
+          }
+        ],
+        "startBranch": "main"
+      }
+    },
+    "goal": "Add fuzzy search to the catalog",
+    "footprint": {
+      "surfaces": [
+        "packages/products/shop/catalog/server",
+        "apps/web"
+      ],
+      "domains": [
+        "shop/catalog"
+      ],
+      "contracts": [
+        "api:shop/catalog"
+      ],
+      "deployTargets": [
+        "vercel:apps/web"
+      ]
+    }
+  },
+  {
+    "id": "run-bug-412",
+    "state": "working",
+    "owner": {
+      "_tag": "developer",
+      "developerId": "dev-ana"
+    },
+    "attempt": 1,
+    "pullRequests": [],
+    "deploys": [],
+    "needsYou": [],
+    "links": {
+      "panel": "http://localhost:3470/runs/run-bug-412",
+      "t3": "http://localhost:3470/runs/run-bug-412/t3"
+    },
+    "vm": {
+      "id": "vm-run-bug-412",
+      "status": "running",
+      "thread": "thread-1"
+    },
+    "createdAt": "2026-11-30T09:00:00.000Z",
+    "origin": {
+      "_tag": "bug",
+      "ticket": {
+        "provider": "github",
+        "id": "412",
+        "url": "https://github.com/acme/shop/issues/412"
+      },
+      "target": "main",
+      "retroSourced": false
+    },
+    "goal": "Fix the 500 on the billing invoice page",
+    "footprint": {
+      "surfaces": [
+        "packages/products/shop/billing/server"
+      ],
+      "domains": [
+        "shop/billing"
+      ],
+      "contracts": [],
+      "deployTargets": []
+    }
+  }
+]

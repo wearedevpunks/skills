@@ -17,6 +17,10 @@ adaptations:
 - Merge Danger adds **How to revert** and **Risk** (Low / Medium / High), from
   Anthropic's code-review practice (PR template asks how the change was tested
   and how to undo it; risk tiers set by the change).
+- Merge Danger adds **Alignment** (the diff matches the spec and ticket; every
+  Autonomous Decision listed) and **Error detection**, from the merge-risk
+  dimensions in Ben Holmes, "How to build a software factory you'll actually
+  use" (24 Nov 2026).
 - The Door call reads the project's One-Way Door Rule when one exists.
 - Authority and Review sections carry delivery links and the Pass Report.
 - The body is a marker-delimited Managed Region, so rewrites keep bot and

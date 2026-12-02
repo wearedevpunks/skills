@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "skill": "retro-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "classify",
+      "file": "phases/classify.md",
+      "title": "Classify",
+      "inputs": [
+        "the Mining Record",
+        "escalation criteria, shared with `debugging-phase`",
+        "the Destinations section of `SKILL.md`",
+        "run state: the Findings Record"
+      ],
+      "outputs": [
+        "`complete`: every finding has a Findings Record row.",
+        "`blocked`: the Harness destination cannot be read (`wearedevpunks/harness-intelligence` is not reachable); the record names the missing access."
+      ]
+    },
+    {
+      "id": "mine",
+      "file": "phases/mine.md",
+      "title": "Mine",
+      "inputs": [
+        "the entry and its sources: run entry, the source run's saved transcript, its run dir, pull request, pipelines and the ledger signals that started the retro; batch entry, the input list with each run's saved transcript and the panel's gate answers and Agent-question answers",
+        "the ticket that started each source run, read through `$write-backlog`",
+        "the installed `$retro`: its candidate categories",
+        "run state: the Mining Record and the evidence citation format"
+      ],
+      "outputs": [
+        "`complete`: the Mining Record lists one or more findings.",
+        "`done`: the Mining Record states `Findings: none`; every source was read or excluded.",
+        "`blocked`: a source cannot be read (a transcript is missing, or the input list is empty or unreadable); the record names it."
+      ]
+    },
+    {
+      "id": "write-tickets",
+      "file": "phases/write-tickets.md",
+      "title": "Write Tickets",
+      "inputs": [
+        "the Mining Record and the Findings Record",
+        "the installed `$write-backlog`: its Bug intake and Fog intake branches and the Bug issue template",
+        "run state: the evidence citation format"
+      ],
+      "outputs": [
+        "`done`: every row holds its read-back ticket.",
+        "`blocked`: a `write-backlog` write fails or a destination denies access; the record names it, and the rows already written keep their tickets.",
+        "`human_steering_required`: `$write-backlog` returns an ambiguity that it leaves to a human (several matching tickets, or a conflicting destination); the record holds its candidates and the decision needed."
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "human_steering_required",
+      "kind": "terminal"
+    },
+    {
+      "id": "blocked",
+      "kind": "blocked"
+    },
+    {
+      "id": "done",
+      "kind": "terminal"
+    }
+  ],
+  "edges": [
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "The handoff outcome is `human_steering_required` and the decision it names is still open: terminal `human_steering_required`."
+    },
+    {
+      "from": "router",
+      "to": "blocked",
+      "when": "The handoff outcome is `blocked` and its blocker still holds: blocked `blocked`."
+    },
+    {
+      "from": "router",
+      "to": "mine",
+      "when": "The run dir holds no Mining Record: mine.md."
+    },
+    {
+      "from": "router",
+      "to": "done",
+      "when": "The Mining Record lists no finding: terminal `done`."
+    },
+    {
+      "from": "router",
+      "to": "classify",
+      "when": "A Mining Record finding has no Findings Record row: classify.md."
+    },
+    {
+      "from": "router",
+      "to": "write-tickets",
+      "when": "A Findings Record row has no ticket that reads back with its source key: write-tickets.md."
+    },
+    {
+      "from": "router",
+      "to": "done",
+      "when": "Every finding has a ticket that reads back with its source key: terminal `done`."
+    }
+  ]
+}

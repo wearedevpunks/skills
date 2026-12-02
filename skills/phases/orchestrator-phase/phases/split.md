@@ -20,7 +20,9 @@ whether an Integration branch is used.
 1. **Tracks.** One Track per scope, each with a short name, its repository and
    project, its phase route from Intake, and its scope boundaries.
 2. **Dependencies.** For each Track, record the Tracks whose PRs or releases
-   it needs first, and the branch it starts from.
+   it needs first, and the branch it starts from. A need on a Sibling
+   Orchestrator's Track is `<sibling-run>/<track>` plus a `proposed`
+   agreement in its Siblings row.
 3. **Integration branch.** Use one only when the final PR would exceed about
    1.5 million changed lines; above that size, diffs and PR guides fail, so
    implementation and review split into individual PRs. Record the branch

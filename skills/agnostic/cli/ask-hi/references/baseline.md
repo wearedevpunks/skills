@@ -65,13 +65,13 @@ To change a Copied or Built file, change its source: settings, an Authored input
 
 | Pack | Category | Trigger | Members |
 | --- | --- | --- | --- |
-| debug | default | - | debugging-phase, bug-discovery-phase, bug-resolution-phase, debug-agent |
+| debug | default | - | debugging-phase, retro-phase, debug-agent |
 | docs | default | - | docs-ingest-phase, docs-onboarding, writing-fragments, writing-beats, writing-shape, writing-for-agents, write-graph-based-skills, rule-authoring |
 | misc | default | - | show-me, wait-what, ask-hi, retro |
 | planning | default | - | business-finder, finder-phase, functional-finder, wayfinder, prototype-phase, delivery-phase, orchestrator-phase, goalify, grilling, handoff, create-architecture, create-spec, create-plan, implement-spec, opensrc, repo-asset-management, resolve-debt-phase, review-phase |
 | quality | default | - | tdd, make-tsuite, codebase-design, simplify; lint vitest-core |
 | research | default | - | parallel-research, prototype, improve-codebase-architecture |
-| requirements | default | - | requirements-phase, requirements-grill, brainstorm, flow-lenses, domain-modeling, repo-asset-management, write-backlog |
+| requirements | default | - | requirements-phase, requirements-grill, brainstorm, flow-lenses, domain-modeling, repo-asset-management, write-backlog, to-factory |
 | security | default | - | architect-pipeline, audit-cicd-security, security-best-practices |
 | subagents | default | - | swarm-planner |
 | verification | default | - | create-verification-skill, update-verification-skill, verify-behavior |

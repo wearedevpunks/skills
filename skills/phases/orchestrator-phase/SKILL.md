@@ -20,7 +20,8 @@ solo** and becomes a **Solo Thread**.
 2. Recompute the route from the run's Charter and Track Ledger and the
    current event; the transcript is never required.
 3. Load exactly the one gate the router selects, or return its single
-   terminal, checkpoint, or blocked outcome.
+   terminal, checkpoint, or blocked outcome. The gate writes itself as the
+   Ledger's Current gate before its work.
 4. After the gate writes its Ledger outcome, stop or re-enter this bootstrap.
 
 The router is the sole route authority. Gate files own executable work.
@@ -76,6 +77,22 @@ Approval is the human's own words: typed in the Orchestrator thread, or a
 relayed "go" whose quoted words the Orchestrator finds in the human's own
 messages in the source thread.
 
+## Siblings
+
+A **Sibling Orchestrator** is another Orchestrator Run whose work overlaps
+this run's work. Overlap is the same domain or owning surface, a shared
+contract, a dependency in either direction, or the same deploy target with an
+order; file conflicts and rebases never count. A **Remote Track** is a
+Delivery Run in another VM that this run adopts as a Track.
+
+- Each Orchestrator commands only the Tracks in its own Ledger. A need in a
+  sibling's Track goes as a `request` to that sibling's Orchestrator, which
+  decides; a Track command from a sibling changes nothing.
+- Siblings agree on deploy order and dependencies. Both Ledgers record each
+  agreement, and Merge and Ship hold work until its agreements hold.
+- Every line between two runs uses the send-to-another-run Capability and the
+  Relay Envelope of [the Host binding](references/hosts.md).
+
 ## Short Turns
 
 Each turn handles one event: read the Charter and Ledger, route, act or
@@ -92,7 +109,8 @@ Track line at once.
 ## Capabilities
 
 The skill names thread operations as **Capabilities**: spawn a thread in a
-project with a brief, fork a thread, send a line to a thread, read a thread,
+project with a brief, fork a thread, send a line to a thread, send a line to
+another run, read a thread,
 read a thread's live state, run a Worker that wakes the Orchestrator when
 done, watch a PR, ask the human for a secret. [The Host binding](references/hosts.md) maps each Capability to
 the host's real tool and failure modes. A host that cannot spawn or send

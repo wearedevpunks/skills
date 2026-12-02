@@ -11,11 +11,12 @@ disable-model-invocation: true
 `delivery-phase` is a reusable phase router.
 
 1. Read [phases/router.md](phases/router.md).
-2. Inspect only enough issue, architecture, spec, plan, notes, diff, Pass Report, durable
-   handoff, validation, and docs state to choose the current gate.
+2. Inspect only enough issue, architecture, spec, plan, notes, diff, Pass Report,
+   [Delivery Handoff file](references/phase-handoff.md#delivery-handoff-file),
+   validation, and docs state to choose the current gate.
 3. If approved artifact links or UI Evidence links are present, carry them as routing evidence.
 4. Load exactly one phase file from `phases/`.
-5. Complete that phase and write its outcome. Full delivery re-enters routing immediately; other modes stop at their selected boundary.
+5. Complete that phase and write its Phase Result to the Delivery Handoff file. Full delivery re-enters routing immediately; other modes stop at their selected boundary.
 
 Full delivery grants its selected inner steps the authority to reach closeout; a step beyond accepted bounds takes an out-of-bounds [Autonomous Decision](#afk). Progressive loading still exposes one phase at a time.
 
@@ -110,8 +111,9 @@ open `$orchestrator-phase`. AFK holds unchanged; three things change:
 - [references/context-continuity.md](references/context-continuity.md) owns
   Context Pointers, disposable packets, common Phase Results and legacy recovery.
 - [references/phase-handoff.md](references/phase-handoff.md) owns durable delivery
-  state and compact Delivery Handoff; [phases/review.md](phases/review.md) alone
-  owns delivery review transitions and the two-completed-pass policy.
+  state, the compact Delivery Handoff and its file
+  `.devpunks/delivery/<goal>/handoff.md`; [phases/review.md](phases/review.md)
+  alone owns delivery review transitions and the two-completed-pass policy.
 - Write every message the user reads, including relayed subagent reports,
   through `$wait-what`.
 - Failed-task and repair evidence selects

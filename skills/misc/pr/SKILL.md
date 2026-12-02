@@ -30,6 +30,8 @@ This format is the whole body contract: a repository
 **Door:** <one-way | two-way> — <one-line reason>
 **Blast Radius:** <one word> <optional detail>
 **How to revert:** <exact steps; for a one-way door, what a revert leaves behind>
+**Alignment:** <matches | diverges — what differs> · Autonomous Decisions: <each one, out-of-bounds first | none>
+**Error detection:** <where a failure shows | Missing: what would show it>
 **Risk:** <Low | Medium | High>
 
 ## Authority
@@ -47,8 +49,10 @@ This format is the whole body contract: a repository
 ## Steps
 
 1. Gather the inputs: the diff against the base, the spec or ticket, the plan,
+   the Autonomous Decisions (the Delivery Handoff's `autonomous_decisions`),
    and recorded evidence (Verification, Runtime Validation, UI Evidence Links,
-   CI per check, Pass Report). The Door call needs the spec, not only the diff.
+   CI per check, Pass Report). The Door and Alignment calls need the spec, not
+   only the diff.
 2. Fill each section by the rules below, through `$wait-what`. When proof or a
    result does not exist yet, write `Pending:` and what will supply it.
 3. Write the Managed Region into the body by the rewrite rules, through
@@ -57,8 +61,9 @@ This format is the whole body contract: a repository
 
 Completion: the read-back body has exactly one Managed Region that opens at
 `## Summary`; every section holds content, `Pending:` or `None`; the Door has
-its reason; every byte outside the Managed Region matches the body before the
-write; the Summary view alone tells what the PR changes.
+its reason; Alignment names every Autonomous Decision or `none`; every byte
+outside the Managed Region matches the body before the write; the Summary view
+alone tells what the PR changes.
 
 ## Sections
 
@@ -95,6 +100,15 @@ the pair, per check.
   layout, API consumers, mobile, CI or installs.
 - **How to revert:** the exact steps. For a one-way door, also name what the
   revert leaves behind.
+- **Alignment:** compare the diff with the spec and the ticket. Write
+  `matches`, or `diverges` and name each change neither asks for and each
+  required item the diff leaves out. Then list every Autonomous Decision the
+  run took, out-of-bounds first, each as `<question> → <decision>`; write
+  `none` when the run took none.
+- **Error detection:** where a failure of the changed behavior shows after
+  merge: the log, trace, error-tracker event, alert or check that records it.
+  When nothing records it, write `Missing:` and what would; a `Missing:` item
+  is fixable before merge. Write `None` when no runtime behavior changes.
 - **Risk:** `High` for every one-way door; `Low` for docs, copy, internal-only
   changes, or additive changes behind a flag; `Medium` otherwise. Risk is a
   label for the reviewer; review depth and approvals keep their own owners.
