@@ -45,6 +45,7 @@ exact place:
 - file: `<path>:<line>` at a named revision;
 - run ledger: `<run id>` and the `run_events` row or ledger signal;
 - panel: `<run id>`, the gate or Agent question, and the answer;
+- Run Thread: `<run id>` and the reply index (`0` is the first reply);
 - pull request or pipeline: its URL and the check or review comment.
 
 ## Findings Record

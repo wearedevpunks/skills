@@ -50,8 +50,10 @@ this skill does not.
    when the result is `started` or `refused`.
 9. **Report.** For `started`: the run id, the `route` the factory recorded,
    the panel link and the T3 link. For `refused` with `orchestrator_closed`:
-   tell the user the `nextStep`, then go back to step 4. Done when the user
-   has the links or the next step.
+   tell the user the `nextStep`, then go back to step 4. For `refused` with
+   `repository_not_visible`: tell the user the `nextStep` (the repositories
+   to install the factory GitHub App on), then stop. Done when the user has
+   the links or the next step.
 
 ## Confirmation
 

@@ -35,6 +35,9 @@ Returns one of:
   `new-run`, `join`, `sibling-orchestrator` or `remote-track-adoption`.
 - `{ _tag: "refused", reason: "orchestrator_closed", nextStep }`: the Join
   target closed between the list and the Join.
+- `{ _tag: "refused", reason: "repository_not_visible", nextStep }`: the
+  factory GitHub App cannot see a named repository; `nextStep` names each
+  one. Nothing started.
 
 ## `factory_get_run`
 

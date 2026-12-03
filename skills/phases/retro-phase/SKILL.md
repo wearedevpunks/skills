@@ -35,7 +35,8 @@ carries out later.
   session transcript that a human names. The retro explains each signal.
 - **Batch entry:** the input list that the batch Retrospective Run receives:
   the runs since the last batch, their saved transcripts, and the panel's gate
-  answers and Agent-question answers. The retro mines human steering and
+  answers and Agent-question answers. The retro also reads each input run's
+  Run Thread through `factory_read_threads`. The retro mines human steering and
   finds patterns that repeat across runs.
 
 Both entries skip every source run that a retro-sourced ticket started: a
