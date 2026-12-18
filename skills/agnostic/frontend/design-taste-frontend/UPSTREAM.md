@@ -1,13 +1,27 @@
 # Upstream provenance
 
-Copied from [`Leonxlnx/taste-skill`](https://github.com/Leonxlnx/taste-skill/tree/6010f91a9935f1c167dfc500fb1a475681892e6b/skills/taste-skill) (path `skills/taste-skill`) at v2.1.4 commit:
+Copied from the compact design package of [`Leonxlnx/taste-skill` v2.6.0](https://github.com/Leonxlnx/taste-skill/releases/tag/v2.6.0), release asset `design-taste-frontend-2.6.0.zip`, at commit:
 
 ```text
-6010f91a9935f1c167dfc500fb1a475681892e6b
+7de35f0ae302b709f3d3e402d637288bd0298632
 ```
 
-The adjacent `LICENSE` is the byte-identical upstream MIT license (repository root `LICENSE`) retained for this skill.
+Release asset SHA-256 (matches the release `SHA256SUMS.txt`):
+
+```text
+9b7262eb51a2d6c08e924ccf037743f3dc72870dd9405ddf4d73c56a29e67c02
+```
+
+`node tools/pack.mjs` at that commit rebuilds a byte-identical ZIP. The package is upstream's portable subset of `skills/taste-skill`: an allowlist keeps the 2.5 kit, field studies and the Stop hook out. The full skill folder is about 120 MB; the compact package is 164 files.
+
+The adjacent `LICENSE` is the upstream MIT license from the package (byte-identical to the repository root `LICENSE`).
 
 ## Local edits
 
-- Directory renamed from `skills/taste-skill` to `design-taste-frontend`.
+None. The package files are verbatim; this `UPSTREAM.md` is the only added file.
+
+## Update
+
+1. Download `design-taste-frontend-<version>.zip` and `SHA256SUMS.txt` from the upstream release, and check the checksum.
+2. Replace every file in this folder with the ZIP contents, then restore this `UPSTREAM.md` with the new tag, commit and checksum.
+3. Check the files other skills cite: `references/writing.md` (design-phase copy lens) and the `SKILL.md` sections in `ask-hi` `references/discovery-and-docs.md`.

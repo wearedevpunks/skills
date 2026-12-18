@@ -55,8 +55,8 @@ handoff write.
      Plan entry;
    - `mobile-native`, mandatory for responsive web;
    - for existing-UI intent `improve-existing`, pass that intent to
-     `design-taste-frontend` and run its route "Redesign, restyle or review of
-     an existing page or app screen".
+     `design-taste-frontend` as a redesign: it keeps the stack, identity and
+     behavior, scopes its edits and fixes the biggest issue first.
 5. Check every built variant at 375px and 1280px: it renders, its
    interactions respond, the console is clean, and nothing overflows
    horizontally. Screenshot both widths and get durable links through
