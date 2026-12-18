@@ -1,0 +1,30 @@
+name: Close Pull Requests
+
+# This repository mirrors apps/cli/skills of wearedevpunks/harness-intelligence.
+# The Harness Intelligence release workflow writes main, so changes start there.
+on:
+  pull_request_target:
+    types:
+      - opened
+      - reopened
+
+permissions: {}
+
+jobs:
+  close:
+    name: Close and point to issues
+    # A fork or copy of this repository keeps this file; it runs only in the mirror.
+    if: github.repository == 'wearedevpunks/skills'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    # Comment on and close the pull request. The job checks out no code.
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment and close
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr close "$PR_NUMBER" --comment "This repository is a read-only mirror of the Harness Intelligence skills. Each Baseline release replaces its content, so a change made here is lost. Open an issue instead: https://github.com/wearedevpunks/skills/issues"

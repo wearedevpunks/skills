@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "skill": "requirements-grill",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "checkpoint",
+      "file": "phases/checkpoint.md",
+      "title": "Checkpoint",
+      "inputs": [
+        "the user's response set, when present; inside AFK `delivery-phase`, the agent's Autonomous Decision response set (Inside AFK Delivery); in an Orchestrated Track, the Orchestrator's reply (Orchestrated Track)",
+        "the status file (Current Round, Branch Dashboard, Technical Grounding, Precision Inputs, Closed Rounds, Required Calls, Glossary) and the log",
+        "the round's `$show-me` view, when `round` built one",
+        "the Altitude Ladder"
+      ],
+      "outputs": [
+        "`complete` `recorded`: every step is done and persisted.",
+        "`blocked` `call_failed`: a required call or the diagram step cannot run; it is written as `missing` with the reason.",
+        "`human_steering_required`: the response set asks for work beyond the grill (implementation, a plan, a code edit) or changes a decision this grill does not own; the record names the decision needed. Inside AFK `delivery-phase`, this exit never fires: Inside AFK Delivery."
+      ]
+    },
+    {
+      "id": "close",
+      "file": "phases/close.md",
+      "title": "Close",
+      "inputs": [
+        "the status file and log",
+        "the user's reply, when present",
+        "wiki output, for synthesis after explicit closure"
+      ],
+      "outputs": [
+        "`checkpoint` `shared_understanding_required`: confirmation is `pending`.",
+        "`checkpoint` `closure_required`: confirmation is `confirmed` and explicit closure is missing.",
+        "`complete` `grill_closed`: the grill is closed and handed to `$create-architecture`.",
+        "`complete` `guard_failed`: the Close Guard no longer passes; the record names the failing branch.",
+        "`human_steering_required`: the reply asks for work beyond the grill; the record names the decision needed."
+      ]
+    },
+    {
+      "id": "ground",
+      "file": "phases/ground.md",
+      "title": "Ground",
+      "inputs": [
+        "the topic and `<wiki-root>`, resolved by Durable Artifacts",
+        "the grill status file and log, when present",
+        "the Brainstorm Brief, the Fog graph when the caller supplies Finder context, and a compile gap returned by `create-architecture` with its Altitude",
+        "code evidence, relevant routed learning artifacts, and the status Technical Grounding table",
+        "the Altitude Ladder"
+      ],
+      "outputs": [
+        "`complete` `grounded`: every applicable step is done.",
+        "`complete` `facts_requested`: subagents run; independent questions stay ready.",
+        "`blocked` `precision_input_unreadable`: the Brief, Fog graph, or compile gap cannot be read or names another topic; the record names it.",
+        "`human_steering_required`: a precision input requests work beyond the grill, such as implementation, a plan, or a code edit; the record names the decision needed. Inside AFK `delivery-phase`, this exit never fires: Inside AFK Delivery."
+      ]
+    },
+    {
+      "id": "round",
+      "file": "phases/round.md",
+      "title": "Round",
+      "inputs": [
+        "the round Altitude and frontier question ids from the router",
+        "the status Current Round, open questions, Technical Grounding table, and Precision Inputs",
+        "the log entries the frontier questions depend on",
+        "the Altitude Ladder"
+      ],
+      "outputs": [
+        "`checkpoint` `answers_required`: the round is presented; wait for the user's response set.",
+        "`complete` `frontier_rerouted`: step 2 moved every frontier question to research or prototype; nothing is presented.",
+        "`human_steering_required`: preparing a question shows that the decision belongs outside this grill's topic; the record names the decision needed.",
+        "`complete` `answered_autonomously`: inside AFK `delivery-phase`, the round is recorded and its response set is written as Autonomous Decisions. There, `answers_required` and `human_steering_required` never fire: Inside AFK Delivery."
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "grill_state_conflict",
+      "kind": "blocked"
+    },
+    {
+      "id": "human_steering_required",
+      "kind": "terminal"
+    },
+    {
+      "id": "grill_target_unclear",
+      "kind": "blocked"
+    },
+    {
+      "id": "grill_closed",
+      "kind": "terminal"
+    },
+    {
+      "id": "answers_required",
+      "kind": "checkpoint"
+    },
+    {
+      "id": "shared_understanding_required",
+      "kind": "checkpoint"
+    },
+    {
+      "id": "closure_required",
+      "kind": "checkpoint"
+    },
+    {
+      "id": "facts_pending",
+      "kind": "blocked"
+    }
+  ],
+  "extensionPoints": [
+    {
+      "id": "on-question",
+      "firesAt": "`round` presents a question set to the user (step 4, or step 5 on route row 11); inside AFK `delivery-phase`, before `round` writes that set as Autonomous Decisions"
+    },
+    {
+      "id": "on-checkpoint",
+      "firesAt": "each `checkpoint` gate exit, after its Gate Outcomes entry, including the exit where step 6 settles a branch level"
+    },
+    {
+      "id": "on-terminal",
+      "firesAt": "the router returns terminal `grill_closed` or terminal `human_steering_required`"
+    }
+  ],
+  "edges": [
+    {
+      "from": "router",
+      "to": "grill_state_conflict",
+      "when": "Evidence is eligible only when it is in scope (this grill topic and its branches), fresh (a Brief whose sha256 differs from the Brief import record is fresh input, not stale import), and valid (files exist, question ids resolve, anchors resolve). Higher authority wins. At the same authority, the log wins over the status file for a decision, and the status file wins over the log for round and frontier state. Any other same-authority conflict is blocked `grill_state_conflict`."
+    },
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "A Gate Outcomes entry records `human_steering_required` with a decision that current user direction does not resolve"
+    },
+    {
+      "from": "router",
+      "to": "grill_target_unclear",
+      "when": "The topic or `<wiki-root>` is unresolved, or several grill status files match the request"
+    },
+    {
+      "from": "router",
+      "to": "grill_state_conflict",
+      "when": "Same-authority admissible evidence conflicts and no tie-break above resolves it"
+    },
+    {
+      "from": "router",
+      "to": "ground",
+      "when": "Any of: no status file; an open grill whose status lacks the altitude fields; an open grill with a Brief that has no Brief import record or a sha256 that differs from it; a compile gap or other new precision input not yet recorded; precision inputs settle a level the Branch Dashboard does not record; a Technical Grounding anchor that no longer resolves; a recorded fact request not yet dispatched"
+    },
+    {
+      "from": "router",
+      "to": "grill_closed",
+      "when": "The status `Closure` line reads `closed R<N>` and current evidence holds no new decision content"
+    },
+    {
+      "from": "router",
+      "to": "checkpoint",
+      "when": "Current evidence holds answers, parks, deferrals, corrections, auto-pin authorization, or a scope direction for this grill"
+    },
+    {
+      "from": "router",
+      "to": "close",
+      "when": "Current evidence holds the user's reply to a pending confirmation or closure request, with no new decision content"
+    },
+    {
+      "from": "router",
+      "to": "answers_required",
+      "when": "The latest round's round lines are complete, it has no checkpoint lines, each of its frontier questions is still `unanswered`, and current evidence holds no reply"
+    },
+    {
+      "from": "router",
+      "to": "shared_understanding_required",
+      "when": "Shared-understanding confirmation is `pending`, or `confirmed` without explicit closure, and current evidence holds no reply"
+    },
+    {
+      "from": "router",
+      "to": "closure_required",
+      "when": "Shared-understanding confirmation is `pending`, or `confirmed` without explicit closure, and current evidence holds no reply"
+    },
+    {
+      "from": "router",
+      "to": "checkpoint",
+      "when": "The latest round's round lines are complete and its checkpoint lines are absent, incomplete, or record a call as `missing`"
+    },
+    {
+      "from": "router",
+      "to": "round",
+      "when": "The latest round's round lines are incomplete"
+    },
+    {
+      "from": "router",
+      "to": "checkpoint",
+      "when": "A branch's working level is settled, that level is below its Target Altitude, and neither next-level questions nor a settled-by-evidence record exists"
+    },
+    {
+      "from": "router",
+      "to": "round",
+      "when": "A ready question exists"
+    },
+    {
+      "from": "router",
+      "to": "facts_pending",
+      "when": "Open questions exist and none is ready"
+    },
+    {
+      "from": "router",
+      "to": "close",
+      "when": "No open question exists and the Close Guard passes"
+    },
+    {
+      "from": "router",
+      "to": "grill_state_conflict",
+      "when": "No open question exists and the Close Guard fails"
+    },
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "Inside AFK `delivery-phase`, the terminal `human_steering_required`, the checkpoint outputs, and the `grill_target_unclear` and `grill_state_conflict` outputs ask nothing and stop nowhere: Inside AFK Delivery settles them."
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "skill": "retro-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "classify",
+      "file": "phases/classify.md",
+      "title": "Classify",
+      "inputs": [
+        "the Mining Record",
+        "escalation criteria, shared with `debugging-phase`",
+        "the Destinations section of `SKILL.md`",
+        "run state: the Findings Record"
+      ],
+      "outputs": [
+        "`complete`: every finding has a Findings Record row.",
+        "`blocked`: the Harness destination cannot be read (`wearedevpunks/harness-intelligence` is not reachable); the record names the missing access."
+      ]
+    },
+    {
+      "id": "distil-precedents",
+      "file": "phases/distil-precedents.md",
+      "title": "Distil Precedents",
+      "inputs": [
+        "the Mining Record: its `Entry`, Memory section and `Findings`",
+        "the answers of the precedent points",
+        "run state: the Precedents section"
+      ],
+      "outputs": [
+        "`complete`: the Precedents section records every kept case, group, proposal answer and promotion, or `no precedent source`; it ends with `exit: complete`.",
+        "`blocked`: an attachment at a precedent point reports a failure other than a rejected proposal; the section names it, and the proposals already sent keep their answers."
+      ]
+    },
+    {
+      "id": "judge-memory",
+      "file": "phases/judge-memory.md",
+      "title": "Judge Memory",
+      "inputs": [
+        "the Mining Record: its `Entry` and `Findings`",
+        "the memory inputs that the `on-memory-inputs` Extension Point returns",
+        "run state: the Memory section and the evidence citation format"
+      ],
+      "outputs": [
+        "`complete`: the Memory section records the window, every proposal with its source key or `held` reason, and every reversal kind; it ends with `exit: complete`.",
+        "`blocked`: the attachment at `on-memory-inputs` or `on-map-proposals` reports a failure, or the run dir cannot be written. The section names the failure."
+      ]
+    },
+    {
+      "id": "mine",
+      "file": "phases/mine.md",
+      "title": "Mine",
+      "inputs": [
+        "the entry and its sources: run entry, the source run's saved transcript, its run dir, pull request, pipelines and the ledger signals that started the retro; batch entry, the input list with each run's saved transcript and the gate answers and Agent-question answers; a project batch lists only its project's runs",
+        "batch entry: the Run Threads of the input runs, through the `on-run-threads` Extension Point",
+        "the ticket that started each source run, read through `$write-backlog`",
+        "the installed `$retro`: its candidate categories",
+        "run state: the Mining Record and the evidence citation format"
+      ],
+      "outputs": [
+        "`complete`: the Mining Record lists one or more findings, or it is a project batch: `judge-memory` and `distil-precedents` still add findings.",
+        "`done`: the entry is not a project batch, the Mining Record states `Findings: none`, and every source was read or excluded.",
+        "`blocked`: a source cannot be read (a transcript is missing, or the input list is empty or unreadable); the record names it."
+      ]
+    },
+    {
+      "id": "write-tickets",
+      "file": "phases/write-tickets.md",
+      "title": "Write Tickets",
+      "inputs": [
+        "the Mining Record and the Findings Record",
+        "the Destinations section of `SKILL.md`: which source project is the Harness project",
+        "`scripts/harness-ticket.mjs`: the identifiers-only Harness ticket",
+        "the installed `$write-backlog`: its Bug intake and Fog intake branches and the Bug issue template",
+        "run state: the evidence citation format"
+      ],
+      "outputs": [
+        "`done`: every row holds its read-back ticket.",
+        "`blocked`: a `write-backlog` write fails, a destination denies access, or an `identifiers` row has no identifier for a field; the record names it, and the rows already written keep their tickets.",
+        "`human_steering_required`: `$write-backlog` returns an ambiguity that it leaves to a human (several matching tickets, or a conflicting destination); the record holds its candidates and the decision needed."
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "human_steering_required",
+      "kind": "terminal"
+    },
+    {
+      "id": "blocked",
+      "kind": "blocked"
+    },
+    {
+      "id": "done",
+      "kind": "terminal"
+    }
+  ],
+  "extensionPoints": [
+    {
+      "id": "on-question",
+      "firesAt": "`write-tickets` exit `human_steering_required` (`$write-backlog` leaves an ambiguity to a human)"
+    },
+    {
+      "id": "on-checkpoint",
+      "firesAt": "none"
+    },
+    {
+      "id": "on-terminal",
+      "firesAt": "terminal `done` or `human_steering_required`"
+    },
+    {
+      "id": "on-run-threads",
+      "firesAt": "`mine` step 1, batch entry: once for each input run that is not excluded"
+    },
+    {
+      "id": "on-memory-inputs",
+      "firesAt": "`judge-memory` step 1: once for each page, until an answer holds no `cursor`"
+    },
+    {
+      "id": "on-map-proposals",
+      "firesAt": "`judge-memory` step 3, after step 2 lists the map change proposals"
+    },
+    {
+      "id": "on-precedent-candidates",
+      "firesAt": "`distil-precedents` step 1"
+    },
+    {
+      "id": "on-precedent-proposal",
+      "firesAt": "`distil-precedents` steps 3 and 4: once for each group of 3 or more cases and each promotion"
+    }
+  ],
+  "edges": [
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "The handoff outcome is `human_steering_required` and the decision it names is still open: terminal `human_steering_required`."
+    },
+    {
+      "from": "router",
+      "to": "blocked",
+      "when": "The handoff outcome is `blocked` and its blocker still holds: blocked `blocked`."
+    },
+    {
+      "from": "router",
+      "to": "mine",
+      "when": "The run dir holds no Mining Record: mine.md."
+    },
+    {
+      "from": "router",
+      "to": "judge-memory",
+      "when": "A project batch whose Mining Record has no complete Memory section: judge-memory.md."
+    },
+    {
+      "from": "router",
+      "to": "distil-precedents",
+      "when": "A project batch whose Mining Record has no complete Precedents section: distil-precedents.md."
+    },
+    {
+      "from": "router",
+      "to": "done",
+      "when": "The Mining Record lists no finding: terminal `done`."
+    },
+    {
+      "from": "router",
+      "to": "classify",
+      "when": "A Mining Record finding has no Findings Record row: classify.md."
+    },
+    {
+      "from": "router",
+      "to": "write-tickets",
+      "when": "A Findings Record row has no ticket that reads back with its source key: write-tickets.md."
+    },
+    {
+      "from": "router",
+      "to": "done",
+      "when": "Every finding has a ticket that reads back with its source key: terminal `done`."
+    }
+  ]
+}

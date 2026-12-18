@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "skill": "requirements-phase",
+  "router": "phases/router.md",
+  "gates": [
+    {
+      "id": "compile",
+      "file": "phases/compile.md",
+      "title": "Compile",
+      "inputs": [
+        "the closed grill status and log; every lane starts from the same pair",
+        "the fresh lane outputs of an earlier `compile` exit, when present",
+        "the backlog provider configuration"
+      ],
+      "outputs": [
+        "`complete` `lanes_returned`: every lane returned with `architecture-written`.",
+        "`complete` `decisions_returned`: `architecture-not-ready` named unresolved decisions; the draft is discarded and `returned_gaps` names each decision.",
+        "`blocked` `architecture_not_ready`: `architecture-not-ready` named a gap that no decision closes; the record names the gap and its owner."
+      ]
+    },
+    {
+      "id": "grill",
+      "file": "phases/grill.md",
+      "title": "Grill",
+      "inputs": [
+        "the bounded scope, or the resolved Finder context graph",
+        "the matching `requirements-grill` status and log, when they exist",
+        "the user's reply, when present",
+        "returned decision gaps from `compile`, or from plan-only input that changes accepted architecture decisions"
+      ],
+      "outputs": [
+        "`complete` `grill_closed`: the user confirmed shared understanding (inside delivery, the confirmation Autonomous Decision; in an Orchestrated Track, the Orchestrator's reply), the grill is closed, and every remaining branch is closed or explicitly parked; `returned_gaps` is `none`.",
+        "`checkpoint` `grill_reply_required`: `requirements-grill` stopped at a round, confirmation or closure request that waits for the user (in an Orchestrated Track, for the Orchestrator). Inside delivery this exit does not occur, except in an Orchestrated Track.",
+        "`human_steering_required`: a decision falls outside the bounded scope; the record names the decision and its evidence. Inside delivery, an out-of-bounds Autonomous Decision replaces this exit."
+      ]
+    },
+    {
+      "id": "plan-join",
+      "file": "phases/plan-join.md",
+      "title": "Plan Join",
+      "inputs": [
+        "the Write Backlog result, or `no provider`",
+        "the plan lane standing at its `create-plan` task graph",
+        "the retained pair"
+      ],
+      "outputs": [
+        "`complete` `plan_retained`: the retained plan is verified.",
+        "`blocked` `backlog_blocked`: the Write Backlog result is blocked; the record holds the exact blocked delta. Inside delivery, this is the missing-access stop of Inside Delivery."
+      ]
+    },
+    {
+      "id": "projection",
+      "file": "phases/projection.md",
+      "title": "Projection",
+      "inputs": [
+        "the retained pair and its verified stable blob URLs",
+        "the discovery lane's report, when present",
+        "the caller's accepted provider projection boundary, when supplied",
+        "current provider evidence",
+        "for plan-only input, the supplied current Write Backlog result"
+      ],
+      "outputs": [
+        "`complete` `lanes_returned`: both lanes returned as stated above."
+      ]
+    },
+    {
+      "id": "result",
+      "file": "phases/result.md",
+      "title": "Result",
+      "inputs": [
+        "the retained architecture, specification and plan, with their verified stable blob URLs",
+        "the Write Backlog result, or `no provider`",
+        "the exact residual delta"
+      ],
+      "outputs": [
+        "`complete` `requirements_complete`: the Requirements result was returned. The router then returns its terminal, where `on-terminal` fires."
+      ]
+    },
+    {
+      "id": "spec-join",
+      "file": "phases/spec-join.md",
+      "title": "Spec Join",
+      "inputs": [
+        "the exact retained architecture of `architecture-written`",
+        "the spec lane's draft",
+        "the same confirmed grill status and log"
+      ],
+      "outputs": [
+        "`complete` `spec_written`: `spec-written` evidence holds.",
+        "`blocked` `spec_not_ready`: pending or unresolved mappings or local-only artifacts returned the compiler's atomic `spec-not-ready` result; the record names each gap."
+      ]
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "human_steering_required",
+      "kind": "terminal"
+    },
+    {
+      "id": "requirements_input_unclear",
+      "kind": "blocked"
+    },
+    {
+      "id": "architecture_not_ready",
+      "kind": "blocked"
+    },
+    {
+      "id": "spec_not_ready",
+      "kind": "blocked"
+    },
+    {
+      "id": "backlog_blocked",
+      "kind": "blocked"
+    },
+    {
+      "id": "grill_reply_required",
+      "kind": "checkpoint"
+    },
+    {
+      "id": "requirements_complete",
+      "kind": "terminal"
+    }
+  ],
+  "extensionPoints": [
+    {
+      "id": "on-question",
+      "firesAt": "a gate holds a question that current evidence cannot settle: each `requirements-grill` question in `grill`, each `create-plan` question in `projection` and `plan-join`, and a missing provider projection boundary in `projection`"
+    },
+    {
+      "id": "on-checkpoint",
+      "firesAt": "the router returns checkpoint `grill_reply_required`"
+    },
+    {
+      "id": "on-terminal",
+      "firesAt": "the `result` gate exit, where the router returns terminal `requirements_complete`"
+    }
+  ],
+  "edges": [
+    {
+      "from": "router",
+      "to": "human_steering_required",
+      "when": "The handoff outcome is `human_steering_required` and current user direction does not resolve the recorded decision"
+    },
+    {
+      "from": "router",
+      "to": "requirements_input_unclear",
+      "when": "No input contract applies: the direct scope is unbounded, the Finder context resolves to no Fog graph or to several, or plan-only input lacks a current retained pair or Write Backlog result. Inside delivery, the recommended reading is an Autonomous Decision; then evaluate again"
+    },
+    {
+      "from": "router",
+      "to": "architecture_not_ready",
+      "when": "The latest gate exit is blocked and current evidence adds nothing that resolves its blocker"
+    },
+    {
+      "from": "router",
+      "to": "spec_not_ready",
+      "when": "The latest gate exit is blocked and current evidence adds nothing that resolves its blocker"
+    },
+    {
+      "from": "router",
+      "to": "backlog_blocked",
+      "when": "The latest gate exit is blocked and current evidence adds nothing that resolves its blocker"
+    },
+    {
+      "from": "router",
+      "to": "grill_reply_required",
+      "when": "The latest `grill` exit is a checkpoint and current evidence holds no reply to it"
+    },
+    {
+      "from": "router",
+      "to": "grill",
+      "when": "Input is not plan-only, and no matching grill status exists, its `Closure` line is not `closed R<N>`, its confirmation is not `confirmed`, current evidence holds the user's reply to a pending grill checkpoint, or `returned_gaps` names an unresolved decision"
+    },
+    {
+      "from": "router",
+      "to": "compile",
+      "when": "The grill is closed and confirmed, `spec-written` evidence is absent, and a lane output is missing or stale: the retained architecture, the spec draft, or the discovery result"
+    },
+    {
+      "from": "router",
+      "to": "spec-join",
+      "when": "`architecture-written` for the current grill status and log, a spec draft and discovery result exist, and `spec-written` evidence is absent"
+    },
+    {
+      "from": "router",
+      "to": "projection",
+      "when": "`spec-written` evidence exists and the projection lanes have not returned for that spec identity"
+    },
+    {
+      "from": "router",
+      "to": "plan-join",
+      "when": "The projection lanes returned and no verified retained `PLAN.md` exists for that spec identity and Write Backlog result"
+    },
+    {
+      "from": "router",
+      "to": "result",
+      "when": "A verified retained plan exists and no Requirements result was returned for the current identities"
+    },
+    {
+      "from": "router",
+      "to": "requirements_complete",
+      "when": "The Requirements result was returned for the current identities"
+    }
+  ]
+}
