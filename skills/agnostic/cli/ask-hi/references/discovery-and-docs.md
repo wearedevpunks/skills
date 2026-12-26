@@ -236,4 +236,4 @@ All model-invoked unless marked. Read `.agents/skills/<name>/SKILL.md`.
 - `$sqlalchemy-schema-design` (`sqlalchemy`): SQLAlchemy 2.x models, Alembic.
 - `$better-auth-best-practices` (`better-auth`): Better Auth integration.
 - `$elysiajs` (`elysia`): ElysiaJS backend.
-- Pack `video` (optional): `$cinetic` (code-made films with the Cinetic Remotion kit), `$cinetic-studio` (original launch films, kinetic type and VFX with any renderer, plus Python tools that review the export), `$earshot` (listen to judge, trim or compare sound), `$real-sound` (soundtracks from real licensed recordings).
+- Pack `video` (optional): `$cinetic` (code-made films with the Cinetic Remotion kit), `$cinetic-studio` (Cinetic Studio 3.1: launch films, motion graphics, product ads and software demos with any renderer, plus offline studies and Python tools that review the export), `$earshot` (listen to judge, trim or compare sound), `$real-sound` (soundtracks from real licensed recordings).
