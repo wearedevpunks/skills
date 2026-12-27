@@ -176,7 +176,8 @@ const withWork = async (use) => {
 };
 
 /**
- * Emits (for *.proof.ts) and checks one Model with everystate.
+ * Emits (for *.proof.ts) and checks one Model with everystate. One search checks every Claim; only
+ * when it does not pass do separate searches run, with their own time limit, to name what failed.
  * @param {string} file @param {string} cwd @param {number} seconds @returns {Promise<ModelResult>}
  */
 const checkModel = (file, cwd, seconds) =>
@@ -190,15 +191,32 @@ const checkModel = (file, cwd, seconds) =>
     const plan = planModel(loaded.model);
     const spec = path.join(work, `${loaded.name}.tla`);
     fs.writeFileSync(spec, plan.tla);
-    const runs = [];
-    for (const run of plan.runs) {
+    /** @param {import("./model-runner-core.mjs").Run} run @param {{ deadline: number, seconds: number }} within */
+    const search = async (run, within) => {
       const cfg = path.join(work, `${run.id}.cfg`);
       fs.writeFileSync(cfg, run.cfg);
-      const outcome = await runTool(everystate, ["-json", "-config", cfg, spec], work, limit);
-      const rerun = wantsTextTrace(outcome) ? await runTool(everystate, ["-config", cfg, spec], work, limit) : null;
+      return { cfg, outcome: await runTool(everystate, ["-json", "-config", cfg, spec], work, within) };
+    };
+    let violated = false;
+    if (plan.runs.length > 1) {
+      const combined = planModel(loaded.model, true);
+      const [run] = combined.runs;
+      const { outcome } = await search(run, limit);
+      const result = modelResult({ path: shown, plan: combined, runs: [{ run, outcome, text: "" }] });
+      if (checkReport([result]).ok) return result;
+      violated = wantsTextTrace(outcome);
+    }
+    const within = { deadline: Date.now() + seconds * 1000, seconds };
+    const runs = [];
+    for (const run of plan.runs) {
+      const { cfg, outcome } = await search(run, within);
+      const rerun = wantsTextTrace(outcome) ? await runTool(everystate, ["-config", cfg, spec], work, within) : null;
       runs.push({ run, outcome, text: rerun?.kind === "exited" ? rerun.stdout : "" });
     }
-    return modelResult({ path: shown, plan, runs });
+    const result = modelResult({ path: shown, plan, runs });
+    return violated && checkReport([result]).ok
+      ? failedModel(shown, "the search over all Claims found a violation that the separate searches do not show")
+      : result;
   });
 
 /**

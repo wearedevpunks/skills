@@ -321,9 +321,10 @@ const valuesOf = (sections, keywords) => sections.filter(({ keyword }) => keywor
  * and one run per Liveness Check whose .cfg holds only that property, because everystate
  * names a failed liveness property only when the .cfg has exactly one.
  * @param {{ readonly tla: string, readonly cfg: string, readonly probeTla?: string | null }} model
+ * @param {boolean} [together] One run for every Claim instead. It proves that all hold, but cannot name one that fails.
  * @returns {ModelPlan}
  */
-export const planModel = ({ tla, cfg, probeTla = null }) => {
+export const planModel = ({ tla, cfg, probeTla = null }, together = false) => {
   const sections = cfgSections(cfg);
   const rewrite = rewriteActions(tla, probeTla);
   const kept = sections.length === 0 ? cfg : cfg.slice(0, sections[0]?.start) +
@@ -353,7 +354,10 @@ export const planModel = ({ tla, cfg, probeTla = null }) => {
       return `${name} == ${body.replaceAll(/\s+/gu, " ").trim()}`;
     }),
   ];
-  return { tla: rewrite.tla, runs, bounds, unnamed: rewrite.unnamed };
+  const planned = together && runs.length > 1
+    ? [{ id: "combined", cfg: runCfg([...invariants, ...sound], properties.join(" "), deadlock), claims: runs.flatMap(({ claims }) => claims) }]
+    : runs;
+  return { tla: rewrite.tla, runs: planned, bounds, unnamed: rewrite.unnamed };
 };
 
 // ---------------------------------------------------------------------------
